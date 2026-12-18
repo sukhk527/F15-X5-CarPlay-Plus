@@ -1,325 +1,233 @@
-# nbtevo-carplay-advanced
+# BMW F15 X5 CarPlay Cluster and HUD
 
-Apple CarPlay add-ons for the BMW / MINI **NBT Evo** head unit (iDrive 5 and iDrive 6): a **CarPlay Advanced Settings** menu in
-Media/Radio, and the iPhone's **turn-by-turn directions in the cluster and the head-up display**.
+Apple CarPlay turn-by-turn guidance for the **BMW F15 X5 with NBT Evo, a 6WA instrument cluster and factory head-up display (HUD)**. This fork of [st1ng/nbtevo-carplay-advanced](https://github.com/st1ng/nbtevo-carplay-advanced) adapts the navigation graphics to the F15 using comparisons with factory BMW Navigation, including driving logs, photos and video.
 
-It is an HMI plugin plus a few small libraries that hook into the head unit's own processes at run time. Apart from one line added
-to the boot script, no system file is replaced or patched on disk, and one installer script puts it on (and takes it off) over the car's ENET connection, with backups of everything
-it touches.
+**v1.0.0-beta.1 · First public beta.** Earlier revisions ran on an F15 X5. This build has passed offline checks and still needs in-car validation. **6WB and base clusters are untested.** [Volunteer to test](#feedback-and-testers) before trying a different cluster.
 
-> **Disclaimer.** This project is for **educational purposes only**. Run it only on a car you own, at your own risk: you alone are
-> responsible for whatever it does to your head unit, your car and its warranty, and for using it in line with the law where you
-> drive. Never operate it while driving. It comes with no warranty of any kind (see [LICENSE](LICENSE)).
+[What it does](#what-it-does) · [Compatibility](#supported-software-and-hardware) · [Prerequisites](#prerequisites) · [Install](#install) · [Troubleshooting](#troubleshooting) · [Removal](#update-or-uninstall) · [Development](#build-and-test)
 
 ## What it does
 
-### On iDrive 5: the CarPlay Advanced Settings menu
+### CarPlay Advanced Settings in iDrive
 
-iDrive 5 HMIs give CarPlay a slot next to a side panel and send it only the knob's rotation and press. The menu plugin adds what
-iDrive 6 has natively, and a bit more:
+The original [nbtevo-carplay-advanced](https://github.com/st1ng/nbtevo-carplay-advanced) project adds a **CarPlay Advanced Settings** menu to BMW’s NBT Evo head unit and brings iPhone turn-by-turn guidance to the instrument cluster and HUD. This fork includes that integration and adapts the graphics for the F15 X5. You only need to install this fork.
 
-- **Full-screen CarPlay**: CarPlay over the whole display, without the side panel. MINI: the iPhone renders 1184 x 480 on the
-  8.8" (tested in a car). BMW, BMW i and Rolls-Royce: 1440 x 540 on the 10.25", 1280 x 480 on the 8.8". Full-screen CarPlay
-  has also been tested on a BMW F30 (ID5 1803, Build 66); other BMW, BMW i and Rolls-Royce configurations remain untested.
-- **iDrive control**
-  - **Knob tilts**: up / down / left / right move the CarPlay focus; a held tilt repeats.
-  - **Touchpad**: the iDrive controller's touch surface as CarPlay's own touchpad. One finger scrolls, a tap selects
-    (*Tap touchpad as click*), sensitivity Low / Medium / High, and *Two fingers tap to back* (two-finger slides also move the
-    focus).
-  - **Rotation as zoom**: turning the knob zooms the map (Apple Maps; Google Maps ignores it).
-- **CarPlay directions in HUD**, **HUD effects** and **Car and HUD type** (below).
-- **Restart CarPlay**: ends the running CarPlay session so that a fresh one starts (the HUD settings apply without a reboot; Android
-  Auto and the rest of the head unit are not touched). It goes to the home screen first, so CarPlay comes back over the home
-  screen, not over this menu (1.5.1, #51).
-- **Restart to apply**: most switches take effect after a restart of the head unit; this does it from the menu.
-- A **safe mode**: after three failed boots in a row with the plugin, nothing is applied until you choose Restart to apply; three more
-  disable the plugin.
+On supported iDrive 5 systems, the original full plugin also offers full-screen CarPlay and extra controller functions. This guide uses the **HUD-only installation** on iDrive 6, where full-screen and controller support depend on the car’s existing configuration.
 
-The menu:
+**To open the menu**, park the vehicle and restart the head unit once after installation. From the BMW iDrive home screen, select **Media/Radio → CarPlay Advanced Settings**. If you’re in CarPlay, return to the BMW home screen first.
 
-```
-Media/Radio > CarPlay Advanced Settings
-  Full-screen CarPlay
-  CarPlay directions in HUD
-  HUD effects >        Effect colour > (Orange, Grey, Black) / Fill toward the turn / Blink near the turn / HUD debug log
-  Car and HUD type >   Automatic / BMW 6WA cluster / BMW 6WB cluster / BMW 6WB cluster + HUD / BMW 6WB, HUD only / MINI
-  Restart CarPlay
-  iDrive control >     Enable knob tilts
-                       Touchpad >   Enable touchpad / Tap touchpad as click / Touchpad sensitivity > (Low, Medium, High)
-                                    / Two fingers tap to back
-                       Enable rotation as zoom
-  Restart to apply
-```
+| Menu item | What to do |
+| --- | --- |
+| **CarPlay directions in HUD** | Enable turn-by-turn guidance, then start a route on your iPhone through CarPlay. |
+| **Car and HUD type** | Choose **BMW 6WA cluster** for the reference F15. The other profiles in the menu have not been validated on this vehicle. |
+| **HUD effects** | Choose an effect colour, try **Fill toward the turn** or **Blink near the turn**, or enable **HUD debug log** for troubleshooting. |
+| **Restart CarPlay** | Apply guidance changes by starting a fresh CarPlay session. You can also disconnect and reconnect the phone. |
+| **iDrive control → Touchpad** | On equipped iDrive 6 vehicles, adjust touchpad settings. Use **Restart to apply** when prompted. |
 
-On iDrive 6 the HMI already does full screen, knob tilts and the touchpad (when the car is coded for it), so there the installer
-puts on the turn-by-turn part by default (`--hud`), with a **HUD-only menu** in the same place in Media/Radio:
+**If the menu is missing**, check that BMW Apps (A4A) is enabled. The menu requires A4A. Turn-by-turn guidance can still work without the menu. Reconnect CarPlay and start a route to check. For this fork’s picture alignment and GPS tilt settings, see [F15 calibration](#5-check-the-f15-calibration).
 
-```
-Media/Radio > CarPlay Advanced Settings
-  CarPlay directions in HUD
-  HUD effects >        Effect colour > (Orange, Grey, Black) / Fill toward the turn / Blink near the turn / HUD debug log
-  Car and HUD type >   Automatic / BMW 6WA cluster / BMW 6WB cluster / BMW 6WB cluster + HUD / BMW 6WB, HUD only / MINI
-  Restart CarPlay
-  iDrive control >     Touchpad >   Enable touchpad / Touchpad sensitivity > (Low, Medium, High)      (iDrive 6)
-  Restart to apply
-```
+### How guidance appears on the F15
 
-It changes nothing in the HMI itself, and its HUD switches apply at the next CarPlay connection (or *Restart CarPlay*). The HMI shows
-it only when the car is coded for apps (A4A); without that the directions still work, with their default settings. `--full` installs
-the whole menu instead (not tried on iDrive 6 in a car).
+The iPhone supplies the maneuver, street, distance and available lane guidance. The plugin draws directions in the area used by BMW Navigation. The cluster and windshield HUD can show different information. This project focuses on guidance symbols and text, not a full map.
 
-**The touchpad on iDrive 6** (issue #29): the HMI passes the controller's touchpad to CarPlay itself, but on some software
-Connectivity's `carplay.ini` has no touchpad section and no coding adds one, so the touchpad does nothing in CarPlay. *Enable
-touchpad* in the HUD-only menu writes a copy of that file with the section, which the plugin's boot script puts in place of the
-original at the next start; *Restart to apply* does that restart. Switching it off removes the copy again. The sensitivity is the
-size the iPhone is told (Low 100 mm, Medium 175, High 250: the higher, the further a slide moves). On iDrive 5 the touchpad needs the
-full install.
+| Cruise | Lane guidance | Approaching a fork |
+| --- | --- | --- |
+| ![Current marker with upper distance and upcoming turn](docs/cluster/cruise.png) | ![Three lane choices with the right lane highlighted](docs/cluster/lanes.png) | ![Detailed fork and a countdown bar](docs/cluster/fork.png) |
+| The next turn and distance sit above the current marker. | The recommended lane is highlighted and distance moves to the lower left. | The junction takes over the center and the bar counts down on the left. |
 
-### On iDrive 5 and 6: CarPlay turn-by-turn in the cluster and the HUD
+These are simulations. Download [preview.html](preview.html) and open the saved file locally to explore day and night colors, turns, lanes and roundabouts.
 
-The plugin reads the guidance the iPhone sends to the car (the maneuver, the distance, the street, the lanes) and shows it where the
-BMW navigation would. How it gets there depends on the car's cluster; the installer finds out which one the car has.
+- **F15 layout.** The marker clears the odometer line. The next-turn cue sits apart from the lane arrows so it is easier to count lanes.
+- **Intersection detail.** When the phone supplies branch angles, the display can show alternative roads alongside the highlighted route. The detailed approach can begin up to 800 m out during guidance phase 3. Other phases use 300 m.
+- **Experimental marker rotation.** Recent GPS course changes can tilt the cruise marker by 15° or 30°. It can lag a bend. It returns upright at low speed or when valid samples stop. It does not measure steering angle.
+- **Lane information.** The phone decides which lanes to recommend. The display cannot determine which lane the vehicle occupies. Guidance varies by app and route.
 
-| | F-series (MOST cluster, e.g. MINI F54/F55/F56, BMW 6WA and 6WB clusters, analog clusters with a HUD) | G-series and J29 (Ethernet KOMBI) |
-|---|---|---|
-| Who draws | **We do.** The plugin draws every picture itself, polygon by polygon, on the cluster's `HUDTerminal` over MOST. | **The car does.** The plugin sends the route data to the KOMBI's own guidance service (SOME/IP), and the cluster and the HUD draw it with their own graphics. |
-| Pictures | Mapbox's maneuver and lane drawings, turned into HUD polygons (previews below). | The car's own arrows, distance and lane row. |
-| Status | **Tested in a car.** MINI F54 (HMI 1703): pictures, distance, street, HUD effects, lanes. BMW F30 (NBT Evo ID5 1803, Build 66): maneuver arrow, distance, street and day/night HUD effects; v1.3.0 automatic fitting to the 126×77 picture buffer was visually verified without `hud_box` or `hud_hide`, with no stray distance bar. | **Not tested in a car.** A port of NBT-AAD's car-verified KOMBI stack (see Credits), checked against a fake KOMBI only. |
+## Supported software and hardware
 
-**On the MOST cluster** the plugin takes the cluster's own handles from the BMW navigation's set-up at start (they differ between
-clusters: an F25 X3 has its texts elsewhere than a MINI), asks the cluster how big its picture area is and fits the arrow into it,
-and also draws on a second HUDTerminal (82/02) when the navigation uses one. Distances keep their decimal point ("1.5 km").
-The picture size is read automatically with `ImageGetSize`, so different buffer sizes do not normally need a manual `hud_box`;
-the distance bar identified from the navigation's set-up is hidden automatically too. Auto-setup has run on the MINI F54 and BMW F30
-(the F30 reported 126×77). On 2026-11-21 the F30 was tested again after removing `hud_box` and `hud_hide` and restarting the head:
-the automatically fitted arrow, distance and street displayed normally, with no stray distance bar. Earlier F30 and F25 tests used
-manual settings. The files `hud_box`, `hud_hide`, `hud_inst` and
-`hud_text_handles` (AGENTS.md) remain overrides for clusters whose set-up or size cannot be read, or for additional surfaces to hide;
-`sh carplay-advanced.sh hud-probe` shows what the cluster has.
+| Configuration | Status |
+| --- | --- |
+| F15 X5, 6WA, factory HUD, NBT Evo iDrive 6 | Reference vehicle. Earlier builds road-tested. Confirm cluster and HUD output separately. |
+| F15 X5, 6WB | Untested. Seeking volunteers. |
+| F15 X5, base cluster | Untested. Seeking volunteers. |
+| F16 X6, 6WA | Additional target. Vehicle confirmation pending. |
 
-A turn-by-turn-only install (`--hud`) starts long after the BMW navigation's set-up, so there the plugin works out the rest itself:
-
-- **6WA or 6WB**: a 6WB is found from its 221 x 158 picture plane (also when the 6WA's picture answers too, as on a BMW F10), from a
-  kept set-up whose picture is the 6WB's, or from the navigation drawing on 6WB handles. On a 6WB the directions are also sent to
-  the second terminal (82/02), which is the windscreen HUD there, in a box fitted to its size.
-- **Where the texts are** (issue #28): a cluster that refuses the street and distance on the usual fields (a BMW F06 with an analog
-  cluster and a HUD has them on 0x0c / 0x10 / 0x0d) gets them from the BMW navigation: drive a route with the BMW navigation once
-  while CarPlay is connected, and the plugin takes the fields the navigation writes to and keeps them (`hud_texts_seen`).
-- **Car and HUD type** in the menu says it instead of guessing: *BMW 6WA cluster* (also an analog cluster with a HUD), *BMW 6WB
-  cluster* (no HUD), *BMW 6WB cluster + HUD* (both), *BMW 6WB, HUD only*, *MINI*. The switch files `hud_layout`, `hud_box` and
-  `hud_inst` still decide over it.
-
-Street names in other scripts: on a 6WB, a name that Latin-1 cannot hold (Chinese, Cyrillic, Korean) goes in UTF-16, then UTF-8 if
-the cluster refuses that, then with the letters it cannot show left out (never "?"); a Korean name a cluster refuses is sent in Latin
-letters. When the iPhone gives no road name (some apps, short test drives), the street line shows the maneuver's own description
-(`hud_street road`: road names only). While another part of the car draws over the HUD (a speed camera warning), CarPlay waits and
-draws its picture again once it is done; a short "no route" from the iPhone (after a reroute) no longer clears the picture.
-
-**On the KOMBI** the street is fitted to the windscreen HUD's width (shortened with USPS abbreviations, `kombi_road_max` /
-`kombi_road_ruler`), a highway exit shows its number ("Exit 23B  I-95 N"), the arrow and lanes stay up through short "no route"
-gaps, and a maneuver without a distance shows "0 m".
-
-**HUD effects** (MOST, menu *HUD effects*): the maneuver fills up with the effect colour toward the turn and / or blinks near it. The
-start marker never fills or blinks.
-
-The pictures as the plugin draws them (white = the way to go, grey = context). They are built by the plugin's own code from
-[Mapbox's drawings](https://github.com/mapbox/mapbox-navigation-ios/tree/v0.40.0/MapboxNavigation) (ISC licence, see NOTICE):
-
-![Maneuver pictures](docs/hud-maneuvers.svg)
-
-![Lane strips](docs/hud-lanes.svg)
-
-The BMW navigation always wins: while it guides, the CarPlay directions step aside.
-
-## Supported software
-
-Car-tested configurations:
-
-| Model | HMI build | Verified |
-|---|---|---|
-| MINI F54, 8.8" | `ID5_1703-490-1650ZD Build 139` | Full-screen CarPlay, iDrive controls, MOST HUD guidance and effects, lanes |
-| BMW F30 | `ID5_1803-510-1749I Build 66` | v1.3.0 full install with scanned HMI addresses: full-screen CarPlay, knob tilts, rotation and touchpad; MOST HUD guidance and day/night effects; automatic fitting to a 126×77 buffer, visually verified without `hud_box` / `hud_hide` |
-
-Since 1.5.0 Build 66 is in the built-in table below, with exactly the addresses that scan found.
-
-The menu plugin patches the HMI's code in memory at fixed addresses, so it supports exact software builds, recognised by file
-hashes:
-
-| HMI | Build | |
-|---|---|---|
-| 006_006_006 | ID5_1703-490-1650ZD Build 139 (MINI F54, 8.8") | tested in a car |
-| 006_017_006 | ID5_1803-510-1749MA Build 71 | not tried in a car yet |
-| NBTevo_ID5_1607_Release | ID5_1607-490-1610T Build 153 (BMW F20) | mapped by a contributor from a car's HMI; full-screen CarPlay on the BMW common layout (the 900 px slot widened to the 1440 design screen, side panel moved off), **tested in a car**; the MINI layout of that build has no CarPlay state to widen |
-| NBTevo_ID5_1811_Release | ID5_1811-490-1827D Build 34 (BMW F32) | mapped by a contributor from a car's HMI; HUD directions and knob tilts **tested in a car**, Full-screen CarPlay not tried yet |
-| NBTevo_ID5_1803_Release | ID5_1803-510-1749I Build 66 (BMW F30) | the installer's scan of a car's HMI, with which the full install ran in that car (above) |
-| NBTevo_ID5_1903_Release | ID5_1903-490-1837J Build 41 (BMW F25, F36) | mapped from a car's HMI (HmiMain3D `027cf939...`); full mode not tried in a car yet. Another HmiMain3D of the same build name exists (`233ac909...`, issue #27): it goes through the scan |
-| NBTevo_ID5_1807_Release | ID5_1807-490-1809H Build 29 (BMW F10/F11 retrofit) | mapped from a car's HMI (006_017_006's code moved); full mode not tried in a car yet |
-
-Before it changes anything, the installer reads the head unit's HMI and CarPlay library and compares their hashes with the list
-above. On other iDrive 5 software it **searches the HMI for the places the plugin uses** (about 20 s on your computer). If it finds
-all of them, it says that this HMI is not supported yet and asks whether to install with the addresses it found (untested on that
-build; the plugin still checks every word before it changes it, so a wrong address changes nothing). Either way it prints a link
-that opens a GitHub issue with the hashes and the addresses it found: that is all that is needed to add the build to the list. If
-the search does not find everything, it stops with nothing changed. The turn-by-turn-only install (`--hud`) patches no HMI code
-and does not need a known build. The installer also checks `mm-ipod` (the iPhone driver the directions hook into) by hash in every
-mode: an unknown one only gets a note, since the hook works on the iPhone's messages rather than on addresses in it.
-
-> **NBT-AAD.** This plugin has **not been tested together with [NBT-AAD](https://github.com/Sq00ky/Supra-iDrive6-Android-Auto)**
-> (Android Auto for the NBT Evo). Both are HMI plugins that use the same cluster channels (the MOST `HUDTerminal`, the KOMBI guidance
-> service) and similar hooks, so they may conflict. If you run both, please let me know how it goes:
-> [open an issue](https://github.com/st1ng/nbtevo-carplay-advanced/issues/new).
+The reference head unit reported `NBTEvo_ID5_2403_Release-ID5_2403-525-2403A-Build-1` and iDrive 6. A matching model year alone does not establish compatibility. This guide covers the **HUD-only MOST** path. It does not activate CarPlay or enable SSH.
 
 ## Prerequisites
 
-- **SSH access on the head unit.** The NBT Evo's SSH server (root login over ENET, `169.254.199.99`) must be enabled; on most units
-  it is not by default. The installer does everything over that connection.
-- **For the menu: the car coded with A4A** (apps), so the HMI loads app plugins such as this menu. CarPlay itself activated and
-  working.
-- A **Mac or Linux computer** with `ssh` (OpenSSH), an **ENET cable** (OBD to Ethernet), and the ignition on (the head unit
-  running). macOS gives the cable a link-local `169.254.x.x` address by itself; on Linux set that wired connection's IPv4 method
-  to "Link-Local Only" (`nmcli connection modify <name> ipv4.method link-local`).
+- Confirm the car has **6WA** from its equipment list. Check that CarPlay already works and note what BMW Navigation shows in the cluster and windshield HUD.
+- Use an ENET OBD-to-Ethernet cable and a Mac or Linux computer with OpenSSH. Git is optional. The repository includes prebuilt libraries in `plugin/`.
+- The head unit must already allow authorized root SSH access over ENET at `169.254.199.99`. Have the correct credentials and a trusted SSH fingerprint for **your own** head unit. Do not post either.
+- The optional iDrive settings menu requires A4A apps coding. Directions take effect on the next CarPlay connection.
+- Park, keep the ignition and head unit on, maintain stable power and disconnect CarPlay before installing. Close other coding and diagnostic sessions. Keep the cable connected until the installer finishes.
 
 ## Install
 
-From this folder (the installer uploads `plugin/` next to it), the installer logs in over SSH, checks the head unit, shows what it
-will do and asks before changing anything:
+**Use one copy of the project.** This fork includes the installer from nbtevo-carplay-advanced. There is no need to install upstream first. If upgrading, keep your previous package and its entire `BACKUP/` directory. A fresh installation on another vehicle still needs validation.
 
-```bash
-sh carplay-advanced.sh install
+### 1. Download the fork
+
+Choose **Code → Download ZIP** on [this fork](https://github.com/sukhk527/F15-X5-CarPlay-Cluster-and-HUD), extract it and open a terminal in the directory containing `carplay-advanced.sh` and `plugin/`. Alternatively, use Git.
+
+```sh
+git clone https://github.com/sukhk527/F15-X5-CarPlay-Cluster-and-HUD.git
+cd F15-X5-CarPlay-Cluster-and-HUD
 ```
 
-It then:
+Verify the files using the command for your computer. Stop if the manifest is missing, a file fails or this checkout still contains only upstream code.
 
-1. checks the plugin files, and that the head unit answers;
-2. reads the HMI; for the full plugin on iDrive 5 it identifies the software by hash and searches it for the places the plugin uses
-   (an unknown build where the search finds everything asks first; otherwise it stops here, with nothing changed);
-3. asks **Proceed?**, copies every file it may replace to `BACKUP/` on your computer *before* it uploads anything, then uploads the
-   plugin and backs those files up on the head unit too (copied to `BACKUP/` as well afterwards);
-4. installs, prints a summary of what is on the head unit now, and offers to **restart** it.
+```sh
+# macOS
+shasum -a 256 -c SHA256SUMS
 
-After the restart: **Media/Radio > CarPlay Advanced Settings**. On a first install all options are off; a reinstall keeps them.
-
-Other commands:
-
-```bash
-sh carplay-advanced.sh install --dry-run      # every check and the plan, nothing changed
-sh carplay-advanced.sh status                 # what is installed, the links, the backups
-sh carplay-advanced.sh uninstall              # back to the original state (--keep-config keeps your switches)
-sh carplay-advanced.sh restart                # restart the head unit
-sh carplay-advanced.sh check                  # what decides Full-screen CarPlay on this head unit (hashes, the HMI scan, the
-                                              # layouts), read only; writes CHECK-<time>.txt and a pre-filled issue link
-sh carplay-advanced.sh hud-probe              # HUD shows nothing? asks the cluster and the HUD what they have (~40 s, changes
-                                              # nothing; needs "CarPlay directions in HUD" on), then shows five test pictures
-                                              # and asks which ones you see; saved in BACKUP/ for an issue
+# Linux
+sha256sum -c SHA256SUMS
 ```
 
-Options: `--hud` / `--full` (turn-by-turn only, or everything), `--cluster most|kombi|both` (where the directions go, instead of
-what the installer detects), `--yes` (no questions), `--host user@address`, `--help`.
+### 2. Connect over ENET
 
-What changes on the head unit: the plugin folder, the settings folder, and **one line** in the boot script (removed again by
-uninstall). Everything else happens at run time and is gone after a restart once the plugin is removed.
+Connect the cable and wait for the wired adapter to acquire a link-local address in the `169.254.x.x` range. macOS normally handles this automatically. On Linux, select **Link-Local Only** for the wired adapter's IPv4 method if needed.
 
-### Install with NBTApps
-
-The turn-by-turn install is also a package for [NBTApps](https://github.com/tom-pryor/nbtapps), the app store that installs
-packages from an Android phone through the NBTApps Agent on the head unit (agent 1.2.0 or later). The package carries the HUD-only
-plugin files and this installer; its hooks run `carplay-advanced.sh install --mode hud` (after the files are placed, also for an
-update) and `uninstall` (before they are removed) on the head unit, with the same backups as a run from a computer. It is the
-`--hud` install only: Full-screen CarPlay, knob tilts and the touchpad on iDrive 5 patch the HMI and need the installer run from a
-computer, which finds the software by hash. The package does not detect the generation, so on iDrive 6 the HUD-only menu's touchpad
-rows stay off; install from a computer for them.
-
-```bash
-python3 tools/nbtapps_pkg.py build --nbtapps ../nbtapps/headunit --key you.key   # out/nbtpkg/<id>-<version>.nbtpkg, signed
-python3 tools/nbtapps_pkg.py record --nbtapps ../nbtapps/headunit                # out/nbtpkg/nbtpkg-record.json for a release
+```sh
+sh carplay-advanced.sh status
 ```
 
-`--nbtapps` is `headunit/` of a checkout of tom-pryor/nbtapps, whose `tools/nbtpkg.py` builds and signs the archive (it is not kept
-here: its licence does not allow redistribution). `nbtapps/listing.json` is the package's listing for
-[nbtapps-packages](https://github.com/tom-pryor/nbtapps-packages). Keep the private key out of every repo.
+Verify the host fingerprint before accepting the first connection. Stop if it differs from your trusted record. Enter your password at the prompt. If the connection specifically reports **no matching MAC** and the head unit offers `hmac-sha1`, set the following option for this terminal and retry status. Avoid changing global SSH settings.
+
+```sh
+export CPA_SSH_OPTS='-o MACs=+hmac-sha1'
+sh carplay-advanced.sh status
+```
+
+### 3. Review the installation plan
+
+```sh
+sh carplay-advanced.sh install --hud --cluster most --dry-run
+```
+
+The installer checks the files and firmware, stages the plugin and reports planned changes. A dry run can transfer temporary files. It does not activate the installation. Confirm the plan shows HUD-only guidance, MOST and sufficient space. Stop on errors, an unexpected head unit or an unexpected install mode.
+
+### 4. Install and preserve the backup
+
+```sh
+sh carplay-advanced.sh install --hud --cluster most
+```
+
+Read the plan before confirming. The installer saves copies locally under `BACKUP/` and on the head unit. Keep the original files and the dated backup folders together. Wait for the completion summary. A restart is optional for directions and required for the menu to appear on A4A-equipped cars. To restart later while parked, run `sh carplay-advanced.sh restart`.
+
+### 5. Check the F15 calibration
+
+**Do this before reconnecting CarPlay.** The F15 adaptive layout requires `hud_car=6wa` and `hud_box=40 20 140 120`. The compiled fallback box starts at 55, so a fresh install may show a different layout. The following command prints and saves your current settings locally. Keep the file for reversal. Use a fresh filename each time.
+
+```sh
+mkdir -p BACKUP
+snapshot="BACKUP/f15-settings-$(date +%Y%m%d-%H%M%S).txt"
+ssh -T -o HostKeyAlgorithms=+ssh-rsa -o MACs=+hmac-sha1 root@169.254.199.99 \
+  "on -f hu-omap sh -c 'cd /var/opt/hmi/data/rw/carplaymenu || exit 1
+  for f in cluster hud_car hud_box hud_v6a hud_v6c hud_e_lower hud_e7_tilt
+  do
+    echo \$f
+    if test -f \$f; then cat \$f; else echo unset; fi
+    echo
+  done'" > "$snapshot" && cat "$snapshot"
+```
+
+Stop if the read fails, the cluster setting is not `most`, or the hardware is uncertain. If the two calibration values already match, skip the next command. **Only on a confirmed reference-style F15 6WA setup**, use this to set the two display values. It overwrites those two settings.
+
+```sh
+ssh -T -o HostKeyAlgorithms=+ssh-rsa -o MACs=+hmac-sha1 root@169.254.199.99 \
+  "on -f hu-omap sh -c 'cd /var/opt/hmi/data/rw/carplaymenu && test x\$(cat cluster) = xmost && echo 6wa > hud_car && echo 40 20 140 120 > hud_box && cat hud_car hud_box'"
+```
+
+If `hud_v6a` is 1, a legacy override is active. Review the earlier configuration before changing it. With that override absent or off, choose one layout below and reconnect CarPlay. The default enables experimental tilt when no previous preference exists.
+
+| Command | Result |
+| --- | --- |
+| `sh layout.sh tilt` | Adaptive layout with GPS tilt |
+| `sh layout.sh auto` | Adaptive layout with an upright marker |
+| `sh layout.sh lower` | Keep distance in the lower position |
+
+### 6. Verify while parked
+
+Start a route in Apple Maps. Compare the maneuver and distance with the phone. Check the cluster and HUD individually, then cancel the route and confirm the guidance clears. On an A4A-equipped car, look under **Media/Radio → CarPlay Advanced Settings** after restart. During moving tests, have a passenger observe. Follow road signs and the main navigation display if the guidance disagrees.
+
+### Windows PowerShell
+
+The root `F15.ps1` in the source tree handles logging and layout changes. **It is not the Windows installer.** The separate v1.0.0-beta.1 PowerShell kit is for an existing, matching 6WA MOST installation on the reference firmware. It checks firmware and original file hashes. Never bypass a mismatch. For a first installation use the macOS/Linux procedure above.
+
+If you have the separate kit, extract it and open PowerShell in `F15-PowerShell`. Review the script before unblocking it. Use Windows OpenSSH and run each command separately, stopping on errors.
+
+```powershell
+Unblock-File .\F15.ps1
+.\F15.ps1 verify
+.\F15.ps1 check
+.\F15.ps1 dryrun
+```
+Only after the checks pass, run `.\F15.ps1 install` and confirm the build identifier shown by the installer. The installer and diagnostic logs retain their internal build identifiers. Reconnect CarPlay and repeat the parked checks. The kit's `.\F15.ps1 rollback` reinstalls the previous development build. It does not restore factory software.
+
+## Troubleshooting
+
+| Symptom | What to check |
+| --- | --- |
+| SSH times out | Check ignition, ENET adapter address, cable and authorized SSH access. |
+| Directions are missing | Confirm the installation completed, reconnect CarPlay, start active guidance and check `sh carplay-advanced.sh status`. |
+| Settings menu is missing | Check A4A coding and restart the head unit while parked. |
+| Marker is offset or the old layout remains | Recheck the 6WA picture box and saved legacy switches in step 5. |
+| No lane graphics | Check whether the phone actually shows lane recommendations for the maneuver. |
+| Cluster and HUD differ | Record the result separately for each display. Do not force a different cluster profile. |
+
+### Capture a comparison log
+
+Enable **HUD effects → HUD debug log** if available. For a BMW Navigation baseline, keep CarPlay connected without active phone guidance. For the CarPlay leg, end BMW guidance and start a phone route. **Park and save each leg before disconnecting CarPlay**. Reconnect between legs. Use only the command for the leg just completed.
+
+```sh
+sh capture.sh bmw
+sh capture.sh carplay
+```
+
+The capture command prints the saved file path. On Windows use `.\F15.ps1 bmw` or `.\F15.ps1 carplay`, then `.\F15.ps1 folder`. Turn off debug logging after testing. Logs may contain exact locations and destinations. Keep them private.
+
+## Update or uninstall
+
+For an update, extract the new release into a separate folder, retain the previous backups and repeat verification, dry run and installation. Recheck saved settings after reconnecting.
+
+To remove the plugin, choose **one** of the following while parked with stable power and CarPlay disconnected.
+
+```sh
+# Remove the installation and its settings
+sh carplay-advanced.sh uninstall
+
+# Alternatively, remove it but keep the settings for a later reinstall
+sh carplay-advanced.sh uninstall --keep-config
+```
+
+Follow the restart prompt and check `sh carplay-advanced.sh status`. If an operation fails, preserve the installer output and backup directories. Avoid manually overwriting head-unit system files.
 
 ## How it works
 
-The short version. [AGENTS.md](AGENTS.md) has everything: every hook, address, file format and finding from the car.
-
-- **The menu** is an HMI plugin (`libCarPlayMenu.so`), the same kind the HMI uses for its own apps. When the HMI starts, the plugin
-  patches the HMI's code in memory (every word is checked first), shadows a few system files with path-manager links (a reboot
-  forgets them), and hooks the controller and touchpad input.
-- **Full-screen CarPlay** widens the CarPlay slot in the HMI's layout (MINI's own layout, or the common one BMW uses; on
-  006_017_006 BMW the HMI's own full-screen layout is switched on) and tells the iPhone the larger screen size.
-- **Knob and touchpad** reach CarPlay as real CarPlay input devices: `libcppinch.so`, preloaded into the head unit's Connectivity
-  process, adds directions to the knob and turns rotation into a pinch on a hidden touchscreen.
-- **Directions**: `librghook.so`, preloaded into the iPod/CarPlay process, decodes the iPhone's iAP2 route guidance. The plugin draws
-  it on the MOST `HUDTerminal`, or `librghook-kombi.so` sends it to the Ethernet KOMBI.
+The HUD-only installer sets up a route-guidance wrapper for `mm-ipod` and the MOST library `librghook-most.so`. It receives iPhone guidance over iAP2 and draws polygons on the MOST HUDTerminal. This path uses a startup hook and file links without patching the HMI executable. It does not require an additional upstream installation.
 
 ## Build and test
 
-```bash
-./build.sh                                    # plugin/: the ARMv7 QNX libraries and the menu texts
-python3 -m unittest discover -s tests         # the tests (macOS / Linux, needs clang)
-python3 tools/hud_previews.py                 # docs/hud-*.svg, after a change to the pictures
+The prebuilt plugin is included. Developers rebuilding it need Zsh, Clang, LLD and the tools listed in [build.sh](build.sh). The build uses stand-in libraries and requires no BMW firmware files. Run from the project root on macOS or Linux.
+
+```sh
+./build.sh
+python3 -m unittest discover -s tests
+python3 tests/check_v6b.py
+python3 tests/check_v6d.py
 ```
 
-Building needs only `clang` and `ld.lld`, and no BMW files: the libraries link against empty stand-ins that carry only the names of
-the head unit's libraries. `plugin/` is committed prebuilt, so installing needs no build.
+See [release notes](RELEASE-NOTES.md) for GPS behavior and limitations. Offline tests cannot establish vehicle compatibility.
 
-The tests run the real code on the computer: the menu's file patches, the HUD pictures, the iAP2 decoder, the KOMBI client against a
-fake KOMBI, and the installer against a simulated head unit (its shell, file system and tools).
+## Feedback and testers
 
-| Folder | What |
-|---|---|
-| `src/` | The plugin and its libraries (C / freestanding C++) |
-| `plugin/` | The built plugin: what the installer uploads |
-| `tests/` | Unit tests |
-| `nbtapps/` | The NBTApps package: its two hooks and its listing; `tools/nbtapps_pkg.py` builds it |
-| `tools/` | The HUD picture generator (from Mapbox's drawings), the previews, and two scripts for the head unit: `hud_probe.sh` (probes the cluster's HUD) and `hud_sim.sh` (a pretend route, to see the HUD effects without driving) |
-| `docs/` | The HUD previews |
-| `.claude/skills/` | Skills for AI coding agents (below) |
+If you own an F15 X5 with a **6WB or base cluster**, please open a [new issue in this fork](https://github.com/sukhk527/F15-X5-CarPlay-Cluster-and-HUD/issues/new) with **[Tester]** in the title. F16 X6 owners with 6WA are also welcome.
 
-### Skills for AI agents
+Include your model year, cluster type, iDrive version, whether you have a factory HUD and what BMW Navigation currently shows on each display. You can volunteer without installing anything. Wait for a build suited to your hardware before testing.
 
-Much of this project was built with an AI coding agent ([Claude Code](https://claude.com/claude-code)). `AGENTS.md` is written for
-such agents as much as for people, and `.claude/skills/` holds two task guides that an agent loads when the task comes up:
+Please keep VINs, unedited driving logs, GPS coordinates, destinations and vehicle backups out of public issues.
 
-- **`hmi-menu`**: adding, moving or removing menu rows. The menu lives in three files that must agree (the XML, the texts and the
-  handlers); its `check_menu.py` checks that they do.
-- **`hud-glyphs`**: the HUD pictures: regenerating them from Mapbox's drawings, changing the procedural ones (roundabouts, lanes,
-  digits), the piece budget, and `preview.py`, which renders any picture to SVG exactly as the head unit builds it.
+## Credits and license
 
-## Credits
-
-- **[NBT-AAD](https://github.com/Sq00ky/Supra-iDrive6-Android-Auto)** by nanaisu: Android Auto for the NBT Evo. This project stands on
-  their reverse engineering: the HMI plugin interface, the MOST/DSI client and the HUD terminal layout, and the Ethernet KOMBI
-  route-guidance stack, which `src/kombi.h` ports (with their captured route graph, `src/kombitemplate.h`, unchanged). Thank you.
-- **[NBT-AAD USB Tools](https://github.com/Yalozo/nbt-aad-usb-tools)** by Yalozo: the installer's pre-installation checks follow
-  theirs.
-- **[Mapbox Navigation SDK for iOS](https://github.com/mapbox/mapbox-navigation-ios)** v0.40.0: the maneuver and lane drawings
-  (ISC licence), turned into HUD polygons by `tools/hud_glyphs.py`.
-- [ftojke/BMW-iDrive6-CarPlay-HUD](https://github.com/ftojke/BMW-iDrive6-CarPlay-HUD),
-  [JayJay3071/nbt-android-auto](https://github.com/JayJay3071/nbt-android-auto),
-  [luka-dev/mib2q-carplay-rgi](https://github.com/luka-dev/mib2q-carplay-rgi) and [f-io/LIVI](https://github.com/f-io/LIVI):
-  findings and formats that helped (AGENTS.md, References).
-- **Contributors**: [ghackt](https://github.com/ghackt) (the 1.2.x fixes, ported into 1.3.0, and 1.3.1-1.4.6, ported into 1.5.0:
-  the iAP2 link fixes, the 6WB detection and windscreen-HUD copies, Car and HUD type, Restart CarPlay, the text encodings, the street
-  fallback, the 1903 and 1807 builds, the `check` action and much more), [FreZZZeR](https://github.com/FreZZZeR) (`hud_box` /
-  `hud_hide`, PR #13; the F30 Build 66 scan and its docs, PR #20), [Barlows](https://github.com/Barlows) (Full-screen CarPlay on 1607,
-  PR #18), [michalkulesza](https://github.com/michalkulesza) (the 1811 build, PR #16), tangshijiao (the 6WB in Chinese: UTF-16
-  texts, the menu in Chinese, the 6WB from the set-up), drk9106 (the F06's text fields and the iDrive 6 touchpad, issues #28 / #29),
-  nedelcovicileo-gif (the F10 6WB, issue #25), and the owners who tested in their cars and sent logs, handle maps and files:
-  cfrogjump (F25), mrmilankd (F31), judirado-byte and jdog-35 (F32), Barlows (F20), itstheodor (F36), Sir-Gordon (F06), orionroad,
-  F31-6MT, Zhilongluo, jskmsn-sketch, ONSS12.
-
-## Feedback
-
-Tried it on another car or another software build, found a bug, or run it next to NBT-AAD? Please
-[open an issue](https://github.com/st1ng/nbtevo-carplay-advanced/issues/new).
-
-## License
-
-[PolyForm Noncommercial 1.0.0](LICENSE), the installer included: free for personal, hobby, research and educational use, not for
-commercial use. The exceptions are Mapbox's drawings (`src/hudglyphs.h` and the previews in `docs/`, ISC) and the files from NBT-AAD
-(PolyForm Noncommercial, with their notice). Details in [NOTICE](NOTICE).
-
-Not affiliated with BMW, MINI, Apple or Harman. BMW, MINI, iDrive and CarPlay are trademarks of their owners. For educational
-purposes only, on your own car and at your own risk (see the disclaimer at the top): it changes how your head unit runs, though
-everything it changes can be undone with `uninstall`.
+Thanks to [st1ng and the original contributors](https://github.com/st1ng/nbtevo-carplay-advanced) for the NBT Evo CarPlay integration that made this work possible. This fork retains the [PolyForm Noncommercial License 1.0.0](LICENSE) and the third-party terms in [NOTICE](NOTICE).
