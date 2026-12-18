@@ -188,6 +188,10 @@ static void init(void) {
   rg_start_ms = rg_now_ms();
   rg_clear();
 }
+#if defined(RGHOOK_MOST) && !defined(RGHOOK_KOMBI)
+#define F15_V6A
+#include "v6a.h"
+#else
 static volatile int log_opening;
 static void log_text(const char *s) {
   if (logfd == -2) { /* opened (and truncated) once: the KOMBI / MOST worker may log first, with the route guidance thread */
@@ -202,6 +206,7 @@ static void log_text(const char *s) {
   if (logfd >= 0)
     r_write(logfd, s, strlen(s));
 }
+#endif
 /* A switch file in the plugin's settings folder ($RGHOOK_CFG in tests; /var may not be linked yet when mm-ipod starts): 1 = present. */
 static int cfg_switch(const char *name) {
   init();
@@ -937,6 +942,9 @@ static void inject_start(void) {
   log_text(b);
 }
 
+#ifdef F15_V6A
+#include "f15motion.h"
+#endif
 static void log_mid(const char *dir, u32 mid, u32 ml);
 static int ident_ok, auth_ok; /* see packet_done */
 static u8 out_buf[70000];
@@ -1044,7 +1052,14 @@ long write(int fd, const void *pv, size_t n) {
           log_text(b);
         }
         if (ln > 9 + 6 && (int)pk[7] == ctl_sess && pk[9] == 0x40 && pk[10] == 0x40)
+        {
           log_mid("out", be16(pk + 13), be16(pk + 11));
+#ifdef F15_V6A
+          u32 size=be16(pk+11);
+          if(be16(pk+13)==0xfffb && size>=6 && size<=ln-10)
+            d3location(pk+15,size-6);
+#endif
+        }
         pk[5] = (u8)(pk[5] + delta);
         if (nl > 9)
           last_out_seq = pk[5];
@@ -1392,9 +1407,13 @@ int rg_lower_priority(int max) {
   return p;
 }
 void rg_log_line(const char *s) {
+#ifdef F15_V6A
+  log_text(s);
+#else
   char b[300];
   snprintf(b, sizeof b, "%s\n", s);
   log_text(b);
+#endif
 }
 long read(int fd, void *buf, size_t n) {
   init();

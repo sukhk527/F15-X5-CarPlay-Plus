@@ -1,3 +1,4 @@
+#define E_LIVE_TILT
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 // rghud.cpp — part of librghook-most.so and librghook-both.so (rghook.c built with RGHOOK_MOST): CarPlay directions drawn on the
 // cluster's MOST HUDTerminal from mm-ipod, for installs without the menu plugin (the installer's HUD-only mode, the default on iDrive 6,

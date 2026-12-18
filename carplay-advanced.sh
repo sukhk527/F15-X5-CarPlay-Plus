@@ -30,7 +30,7 @@ VERSION=1.5.3
 REMOTE_NODE=/net/hu-omap
 STAGE=/fs/sda1/opt/carplay-advanced-upload            # upload folder on hu-omap (runs from a computer), removed afterwards
 SSH_HOST=root@169.254.199.99                          # the head unit over ENET (sshd on hu-jacinto)
-SSH_PASSWORD='ts&SK412'                               # root login of the head unit; empty = ssh asks for it
+SSH_PASSWORD=''
 FS_ROOT=/fs/sda0
 HMI_VERSION_FILE=/opt/hmi/ID5/data/ro/version.txt
 HMI_BIN=/opt/hmi/bin/zipped/HmiMain3D                 # what the HMI runs (LZO-packed; read through ziploader it is the plain ELF)

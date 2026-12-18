@@ -159,6 +159,53 @@ inline void addGlyph(Shape &s, const glyph::Piece *g, u32 n, bool mirrored = fal
 }
 #define HUD_GLYPH(name) glyph::k##name, glyph::k##name##N
 
+// F15 V6E5: right-facing master, mirrored by the existing traffic-side logic.
+namespace glyph {
+const Piece kCircularReturn[] = {
+ {0,4,{{90,52},{91,46},{104,49},{104,52}}},
+ {0,4,{{91,46},{92,41},{105,46},{104,49}}},
+ {0,4,{{92,41},{95,35},{107,43},{105,46}}},
+ {0,4,{{95,35},{99,31},{109,41},{107,43}}},
+ {0,4,{{99,31},{103,27},{111,39},{109,41}}},
+ {0,4,{{103,27},{109,24},{114,37},{111,39}}},
+ {0,4,{{109,24},{114,23},{117,36},{114,37}}},
+ {0,4,{{114,23},{120,22},{120,36},{117,36}}},
+ {0,4,{{120,22},{126,23},{123,36},{120,36}}},
+ {0,4,{{126,23},{131,24},{126,37},{123,36}}},
+ {0,4,{{131,24},{137,27},{129,39},{126,37}}},
+ {0,4,{{137,27},{141,31},{131,41},{129,39}}},
+ {0,4,{{141,31},{145,35},{133,43},{131,41}}},
+ {0,4,{{145,35},{148,41},{135,46},{133,43}}},
+ {0,4,{{148,41},{149,46},{136,49},{135,46}}},
+ {0,4,{{149,46},{150,52},{136,52},{136,49}}},
+ {0,4,{{90,52},{104,52},{104,118},{90,118}}},
+ {0,4,{{136,52},{150,52},{150,88},{136,88}}},
+ {0,3,{{120,88},{166,88},{143,118}}}
+};
+const unsigned kCircularReturnN=19;
+const Piece kCircularLaneReturn[] = {
+ {0,4,{{91,168},{93,145},{156,157},{155,168}}},
+ {0,4,{{93,145},{100,122},{159,147},{156,157}}},
+ {0,4,{{100,122},{111,102},{165,137},{159,147}}},
+ {0,4,{{111,102},{126,83},{172,129},{165,137}}},
+ {0,4,{{126,83},{145,68},{180,122},{172,129}}},
+ {0,4,{{145,68},{165,57},{190,116},{180,122}}},
+ {0,4,{{165,57},{188,50},{200,113},{190,116}}},
+ {0,4,{{188,50},{212,48},{212,112},{200,113}}},
+ {0,4,{{212,48},{235,50},{223,113},{212,112}}},
+ {0,4,{{235,50},{258,57},{233,116},{223,113}}},
+ {0,4,{{258,57},{278,68},{243,122},{233,116}}},
+ {0,4,{{278,68},{297,83},{251,129},{243,122}}},
+ {0,4,{{297,83},{312,102},{258,137},{251,129}}},
+ {0,4,{{312,102},{323,122},{264,147},{258,137}}},
+ {0,4,{{323,122},{330,145},{267,157},{264,147}}},
+ {0,4,{{330,145},{332,168},{268,168},{267,157}}},
+ {0,4,{{91,168},{155,168},{155,432},{91,432}}},
+ {0,4,{{268,168},{332,168},{332,300},{268,300}}},
+ {0,3,{{198,300},{402,300},{300,432}}}
+};
+const unsigned kCircularLaneReturnN=19;
+}
 // ---- Mapbox's canvas in 1/16 units (0..512 = 32 units), y down -> the box (100 units per 32: 25/128 per 1/16 unit) --------------------
 inline s16 boxX(int v) {
   return (s16)(70 + ((v * 25 + 64) >> 7));
@@ -476,7 +523,7 @@ inline void byAngle(Shape &s, int a, bool lht) {
   else if (m <= 165)
     addGlyph(s, HUD_GLYPH(Arrowsharpright), left);
   else
-    addGlyph(s, HUD_GLYPH(Arrow180right), !lht);
+    addGlyph(s, HUD_GLYPH(CircularReturn), !lht);
 }
 
 // iAP2 RouteGuidanceManeuverType -> picture. ang/nang: the junction's roads, from the iPhone (drawn on roundabouts)
@@ -533,7 +580,7 @@ inline Shape shapeOf(u32 t, int angle, u32 side, u32 jtype = 0, const int *ang =
     case 4:
     case 18:
     case 26:
-      addGlyph(s, HUD_GLYPH(Arrow180right), !lht);
+      addGlyph(s, HUD_GLYPH(CircularReturn), !lht);
       break;  // U-turns: to the left in right-hand traffic
     case 11:
       addGlyph(s, HUD_GLYPH(Starting));
@@ -647,11 +694,35 @@ inline void laneSpan(const LaneG &d, int &x0, int &x1) {
 }
 // the drawing into the lane's cell: sc box units per 1024 frame units, its own extent centred on cx, mirrored for the left. Pieces of
 // tone `pass` only (the context tone is drawn first); force1: the whole drawing in the context tone (a lane not to take).
+#ifdef HUD_F15_6WA_PROFILE
+// A shared miter and a perpendicular head base, mirrored on the integer grid.
+inline void fork45(Shape &s,int x,int y,int bottom,int sign,int w,int reach,int head){
+  int k=(w*4+5)/10,b=(w*7+5)/10,d=reach-head;
+  auto pt=[&](int a,int z)->Pt{return {s16(x+sign*a),s16(y+z)};};
+  Pt a=pt(-w,-k),c=pt(w,k),l=pt(d-b+1,-d-b-1),r=pt(d+b+1,-d+b-1);
+  Pt stem[]={pt(-w,bottom-y),a,c,pt(w,bottom-y)};
+  Pt run[]={a,l,r,c};
+  Pt tip[]={pt(d-head,-reach),pt(reach,-reach),pt(reach,-d+head)};
+  add(s,stem,4);add(s,run,4);add(s,tip,3);
+}
+#endif
 inline void addLaneGlyph(Shape &s, const LaneG &d, int cx, int top, int sc, bool force1, u32 pass) {
   int gx0, gx1;
   laneSpan(d, gx0, gx1);
   int gx = (gx0 + gx1) >> 1;
   u32 was = s.tone;
+#ifdef HUD_F15_6WA_PROFILE
+  if(d.g==glyph::kLaneSlightRight && sc>=42){
+    if(pass==(force1?1u:0u)){
+      int h=(kLaneGh*sc)>>10,w=(h+5)/11,reach=h*55/100;
+      int sign=d.mirrored?-1:1;
+      s.tone=pass;
+      fork45(s,cx-sign*((reach-w)/2),top+reach,top+h,sign,w,reach,(h+3)/5);
+      s.tone=was;
+    }
+    return;
+  }
+#endif
   for (u32 i = 0; i < d.n; i++) {
     u32 tone = force1 ? 1 : d.g[i].tone;
     if (tone != pass)
@@ -682,7 +753,7 @@ inline LaneG laneOne(int a, bool lht) {
     return { HUD_GLYPH(LaneSlightRight), a < 0 };
   if (k == 2)
     return { HUD_GLYPH(LaneRight), a < 0 };
-  return { HUD_GLYPH(LaneUturn), uturnDir(a, lht) < 0 };  // Mapbox's U-turn turns right
+  return { HUD_GLYPH(CircularLaneReturn), uturnDir(a, lht) < 0 };  // Mapbox's U-turn turns right
 }
 // what a lane shows: d[0] its drawing (the dim way inside it for the straight + turn ones), d[1] a second way drawn dim under it
 // (two turns, or a U-turn with another way), dim0 = the whole lane dim (not to take)
@@ -727,7 +798,9 @@ inline LaneLook laneLook(const Lane &L, bool lht) {
 // the way not to take dim), the lanes to take in the route tone, the others in the context tone. At most 8 lanes, 2 ways out each
 // (the highlighted one first). One scale for the whole strip: as tall as it fits, as wide as the widest drawing allows in its lane.
 // Car, 2026-11-13: the lanes are right; the first strip (bands and triangles) looked poor at this size.
-inline void addLanes(Shape &s, const Lane *lanes, u32 n, bool lht = false) {
+struct ReturnSpan { u32 begin,end; bool mirror; };
+struct ReturnList { u32 n; ReturnSpan spans[16]; };
+inline void addLanes(Shape &s, const Lane *lanes, u32 n, bool lht = false, ReturnList *returns = 0) {
   if (!n)
     return;
   if (n > 8)
@@ -754,7 +827,13 @@ inline void addLanes(Shape &s, const Lane *lanes, u32 n, bool lht = false) {
     for (u32 i = 0; i < n; i++) {
       int cx = x0 + w * (int)i + (w >> 1);
       for (u32 j = look[i].nd; j-- > 0;)  // a second way dim under the first
+      {
+        u32 start=s.n;
         addLaneGlyph(s, look[i].d[j], cx, top, sc, look[i].dim0 || j > 0, pass);
+        const LaneG &d=look[i].d[j];
+        if(returns && d.g==glyph::kCircularLaneReturn && start<s.n && returns->n<16)
+          returns->spans[returns->n++]={start,s.n,d.mirrored};
+      }
     }
   s.tone = 0;
 }

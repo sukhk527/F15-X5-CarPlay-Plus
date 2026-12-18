@@ -300,14 +300,25 @@ bool isOurs(u16 fkt, const u8 *d, u32 n) {
 // Without it only the cluster's errors to our calls (always) and, for 10 s after a test channel batch (g_probeMs), everything.
 volatile u32 g_dbg, g_probeMs;
 void dbgLine(const char *head, u16 fkt, u8 op, const u8 *d, u32 n, bool always = false) {
+#ifdef HUD_F15_6WA_PROFILE
+  if (!g_log)
+#else
   if (g_dbg >= 600 || !g_log)
+#endif
     return;
   if (!always && !(g_probeMs && nowMs() - g_probeMs < 10000) && !verbose())
     return;
+#ifdef HUD_F15_6WA_PROFILE
+  // A polygon has a six-byte header and at most 255 four-byte vertices.
+  char m[3264];
+  const u32 cap = 1026;
+#else
   g_dbg++;
   char m[240];
+  const u32 cap = 64;
+#endif
   int k = snprintf(m, sizeof m, "CarPlayMenu: HUD %s fkt %03x op %x len %u:", head, fkt, op, n);
-  for (u32 i = 0; i < n && i < 64 && k < (int)sizeof m - 4; i++)
+  for (u32 i = 0; i < n && i < cap && k < (int)sizeof m - 4; i++)
     k += snprintf(m + k, sizeof m - k, " %02x", d[i]);
   g_log(m);
 }
@@ -316,7 +327,7 @@ void dbgOut(u16 fkt, const u8 *d, u32 n) {
 }
 void dbgMsg(const char *dir, u16 src, u16 dst, u16 fkt, u8 op, const u8 *p, u32 len) {
   u32 dn = len >= 32 ? rd32(p + 28) : 0;
-  if (32 + dn > len)
+  if (len < 32 || dn > len - 32)
     dn = len > 32 ? len - 32 : 0;
   char h[40];
   snprintf(h, sizeof h, "%s %04x>%04x", dir, src, dst);
@@ -495,7 +506,7 @@ void onData(void *, void *is) {
     bool drawing = (fkt >= 0x200 && fkt <= 0x22B) || (fkt >= 0xC03 && fkt <= 0xC09);
     u32 dn = rd32(p + 28);
     const u8 *dd = p + 32;
-    if (32 + dn > len)
+    if (len < 32 || dn > len - 32)
       dn = 0;
     // the navigation's set-up answers (the cluster's ResultAck to another client: we create nothing), per terminal
     int slot = slotOf(inst);
@@ -607,6 +618,9 @@ enum {
 int g_boxMode;
 bool g_boxFixed;  // a switch chose the box: measureBox leaves it alone
 Box g_box;
+#ifdef HUD_F15_6WA_PROFILE
+bool f15Legacy, dFallback, dUpper, dShowingUpper, eMotion;
+#endif
 // hud_hide (PR #13, FreZZZeR): handles (decimal) made invisible on every picture, for a surface the cluster shows itself over other
 // content (an F30 6WB puts its own distance bar on 0x15/0x16 over the speed: "21 22", car-verified). On the F54 those are the bars.
 u16 g_hide[8];
@@ -876,6 +890,17 @@ void chooseBox() {
     g_boxMode = kBox6wa;
     why = "car type BMW";
   }
+#if defined(HUD_F15_6WA_PROFILE)
+  // The F15 photo comparison puts the CarPlay maneuver too far right. Keep
+  // the standard 6WA box size and shift it left 15 units for this test build.
+  // Explicit hud_box / hud_box_6wa files below still take precedence.
+  if (g_car == kCar6wa || g_car == kCarAuto) {
+    Box b = { 55, 20, 155, 120 };
+    g_box = b;
+    g_boxMode = kBoxFit;
+    why = "F15 6WA test box, shifted left 15";
+  }
+#endif
   int o = open("/var/opt/hmi/data/rw/carplaymenu/hud_box_6wa", 0);
   if (o >= 0) {
     close(o);
@@ -905,6 +930,17 @@ void chooseBox() {
     why = "switch hud_box";
   }
   logBox(why);
+#ifdef HUD_F15_6WA_PROFILE
+  readWord("hud_v6a", w, sizeof w);
+  f15Legacy = w[0] == '1';
+  readWord("hud_v6c", w, sizeof w);
+  dFallback = w[0] == '1';
+  readWord("hud_e_lower", w, sizeof w);
+  dUpper = w[0] != '1';
+  readWord("hud_e7_tilt", w, sizeof w);
+  eMotion = w[0] == 0 || w[0] == '1';
+  if(g_log) g_log(eMotion ? "V6E9 GPS marker rotation enabled (cruise only)" : "V6E9 GPS marker rotation disabled");
+#endif
   u32 hv[8];
   int nh = readNums("hud_hide", hv, 8);
   g_nHide = 0;
@@ -920,7 +956,13 @@ void chooseBox() {
 }
 // The handles of the terminal drawn on: the 6WA profile (F20, NBT-AAD; also the MINI F54) until the navigation's set-up (hudhandles.h)
 // or a map kept from an earlier start gives them, or detectLayout finds the 6WB layout. hBar: the distance bar (known from a set-up only).
+#if defined(HUD_F15_6WA_PROFILE)
+// The maintainer-confirmed BMW F15/6WA setup (issue #60). Keep these as the
+// starting map when no learned/configured hud_handles file is available.
+u16 hFrame = 1, hStreet = 0x0c, hDist = 0x10, hUnit = 0x0d, hBufA = 4, hBufB = 5, hBar;
+#else
 u16 hFrame = 1, hStreet = 2, hDist = 3, hUnit = 4, hBufA = 5, hBufB = 6, hBar;
+#endif
 bool g_mapKnown;  // the handles came from a set-up (this start's or a kept one): detectLayout's 6WB handles do not replace them
 // The other terminal's handles for its copies (g_mirror): from its own set-up; until then the same numbers.
 hudh::Map g_mmap;
@@ -1425,18 +1467,21 @@ bool polygon(u16 h, u16 idx, const Pt *p, u32 k, bool whole = false) {
 // Maneuver pictures: hudshapes.h (all 54 iAP2 / CPManeuverType types, junction side roads).
 
 // ---- guidance state (librghook's file) --------------------------------------------------------------------------------------------
+#ifdef E_LIVE_TILT
+extern "C" int eReadTilt(u32);
+#endif
 struct Guide {
+  int tilt;
   bool active, hold, arrived;  // arrived: route state 2 (1.4.6: the only state 0..6 that ends a picture at once besides a gap's end)
-  u32 type, index, dist, step, units, side, jtype, nang, nl;
+  u32 type, index, dist, step, units, side, jtype, nang, nl, phase;
   int angle, ang[8];
   char distS[24], road[96];
-  u32 roadFrom;  // 1.3.11: 0 the road after the maneuver, 1 the current road, 2 the maneuver's description, 3 none
+  u32 roadFrom;  // 0 the maneuver's road, 1 the current road, 2 the maneuver's description, 3 none
   Lane lanes[8];
 };
-// 1.3.11 (st1ng issue #27, 1903 Build 41 in Korea, and the F10 of issue #25: no street on the HUD, "no street from the iPhone
-// (maneuver_road and current_road empty)"): the street line falls back to the iPhone's ManeuverDescription (0x5202 field 2, which
-// librghook already passed as maneuver_description), so the line is not left empty when the iPhone names no road. Switch hud_street
-// "road": only road names, as before (g_streetDesc, declared at the top).
+// The street line prefers the iPhone's current road so it describes where the vehicle is now, as in the BMW Navigation reference.
+// If the iPhone has not named the current road yet, use the maneuver road, then its description (1.3.11, st1ng issue #27 / F10
+// issue #25). Switch hud_street "road" disables only the description fallback (g_streetDesc, declared at the top).
 bool keyIs(const char *l, const char *k) {
   u32 i = 0;
   while (k[i] && l[i] == k[i])
@@ -1488,7 +1533,7 @@ bool readGuide(Guide &g) {
   b[n] = 0;
   u32 rs = 0;
   bool man = false;
-  char cur[96] = "", desc[96] = "";
+  char next[96] = "", desc[96] = "";
   for (char *l = b; *l;) {
     char *e = l;
     while (*e && *e != '\n')
@@ -1498,6 +1543,7 @@ bool readGuide(Guide &g) {
     const char *v = valOf(l);
     if (keyIs(l, "route_state"))
       rs = num(v);
+    else if (keyIs(l, "maneuver_state")) g.phase=num(v);
     else if (keyIs(l, "dist_to_maneuver"))
       g.dist = num(v);
     else if (keyIs(l, "dist_to_maneuver_string"))
@@ -1584,18 +1630,18 @@ bool readGuide(Guide &g) {
     } else if (keyIs(l, "maneuver_driving_side"))
       g.side = num(v);
     else if (keyIs(l, "maneuver_road"))
-      copyS(g.road, sizeof g.road, v);
+      copyS(next, sizeof next, v);
     else if (keyIs(l, "current_road"))
-      copyS(cur, sizeof cur, v);
+      copyS(g.road, sizeof g.road, v);
     else if (keyIs(l, "maneuver_description"))
       copyS(desc, sizeof desc, v);
     *e = sv;
     l = sv ? e + 1 : e;
   }
-  g.roadFrom = 0;
+  g.roadFrom = 1;
   if (!g.road[0]) {
-    copyS(g.road, sizeof g.road, cur);
-    g.roadFrom = 1;
+    copyS(g.road, sizeof g.road, next);
+    g.roadFrom = 0;
   }
   if (!g.road[0] && g_streetDesc) {
     copyS(g.road, sizeof g.road, desc);
@@ -1643,10 +1689,13 @@ volatile int g_enabled;
 bool g_shown, g_fresh = true;
 u16 g_visible = 6;  // hBufB (a constant: no static initialiser in the plugin)
 u32 g_lastType = ~0u, g_lastIndex = ~0u;
-int g_lastAngle, g_lastJ;
+int g_lastAngle; u32 g_lastJ;
 char g_lastRoad[96], g_lastNum[9], g_lastUnit[8];
 
 u16 otherBuf(u16 b) {
+#ifdef HUD_F15_6WA_PROFILE
+  if (dShowingUpper && (b==6||b==7)) return b==6?7:6;
+#endif
   return b == hBufA ? hBufB : hBufA;
 }
 // the effect colour: hud_colour_day's while the HMI says day, else the effect colour. On a 6WB, Orange (5) is sent as 11: the 6WB's
@@ -1658,11 +1707,371 @@ u8 fxColour() {
   return g_6wb && c == 5 ? 11 : c;
 }
 u8 toneColour(u32 t) {
+#if defined(HUD_F15_6WA_PROFILE)
+  // F15 native lower road on buffers 10/11, Dec 16. Actual palette is cluster-defined.
+  if(t==3) return 5; // selected road
+  if(t==4) return 6; // foreground wedge
+  if(t==5) return 2; // road paint
+#endif
   return t == 2 ? fxColour() : t == 1 ? g_fillDim : (u8)kFill;
 }
 Shape g_shape;
 Polys g_polys;  // large: not on the worker thread's stack
 bool g_blinking;
+#if defined(HUD_F15_6WA_PROFILE)
+void f15CenterScale(Shape &s, u32 first, int x0, int y0, int scale) {
+  if (first >= s.n)
+    return;
+  int minX = 32767, minY = 32767, maxX = -32768, maxY = -32768;
+  bool any = false;
+  for (u32 i = first; i < s.n; i++)
+    for (u32 j = 0; j < s.k[i]; j++) {
+      any = true;
+      if (s.p[i][j].x < minX)
+        minX = s.p[i][j].x;
+      if (s.p[i][j].x > maxX)
+        maxX = s.p[i][j].x;
+      if (s.p[i][j].y < minY)
+        minY = s.p[i][j].y;
+      if (s.p[i][j].y > maxY)
+        maxY = s.p[i][j].y;
+    }
+  if (!any)
+    return;
+  int cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
+  for (u32 i = first; i < s.n; i++)
+    for (u32 j = 0; j < s.k[i]; j++) {
+      s.p[i][j].x = (s16)(x0 + ((int)s.p[i][j].x - cx) * scale / 100);
+      s.p[i][j].y = (s16)(y0 + ((int)s.p[i][j].y - cy) * scale / 100);
+    }
+}
+void f15NextMarker(Shape &s) {
+  f15CenterScale(s, 0, 120, 41, 36);
+}
+void f15LaneStrip(Shape &s, u32 first) {
+  // The source lane strip spans most of the 6WA box. Compress it into the gap between
+  // the next-turn glyph and the fixed position arrow, keeping the lane choices legible.
+  f15CenterScale(s, first, 120, 65, 22);
+}
+void f15CurrentArrow(Shape &s) {
+  s.tone = 0;
+  const Pt leftHead[4] = { {120,72},{101,92},{107,98},{120,84} };
+  const Pt rightHead[4] = { {120,72},{139,92},{133,98},{120,84} };
+  const Pt leftBase[4] = { {101,92},{111,92},{111,98},{107,98} };
+  const Pt rightBase[4] = { {129,92},{139,92},{133,98},{129,98} };
+  const Pt leftShaft[4] = { {110,91},{116,91},{116,118},{110,118} };
+  const Pt rightShaft[4] = { {124,91},{130,91},{130,118},{124,118} };
+  const Pt shaftBottom[4] = { {110,112},{130,112},{130,118},{110,118} };
+  add(s, leftHead, 4);
+  add(s, rightHead, 4);
+  add(s, leftBase, 4);
+  add(s, rightBase, 4);
+  add(s, leftShaft, 4);
+  add(s, rightShaft, 4);
+  add(s, shaftBottom, 4);
+}
+// V6B uses the measured F15 plane only with the known user calibration.
+// Construct the open outline from solid pieces. No background paint required.
+bool f15Native() {
+  return !f15Legacy && !g_6wb && g_car == kCar6wa && g_boxMode == kBoxFit &&
+    g_box.x0 == 40 && g_box.y0 == 20 && g_box.x1 == 140 && g_box.y1 == 120;
+}
+void f15OpenArrow(Shape &s, int dy=0) {
+  // The normal mapBox step subtracts 30 from X with the calibrated box.
+  const Pt pieces[6][4] = {
+    {{87,35},{60,62},{70,58},{87,41}},
+    {{87,35},{114,62},{104,58},{87,41}},
+    {{60,62},{70,58},{79,58},{75,62}},
+    {{114,62},{104,58},{95,58},{99,62}},
+    {{75,62},{79,58},{79,112},{75,112}},
+    {{99,62},{95,58},{95,112},{99,112}}
+  };
+  s.tone = 0;
+  for (u32 i=0;i<6;i++) {
+    Pt q[4];
+    for (u32 j=0;j<4;j++) q[j] = { (s16)(pieces[i][j].x+30), (s16)(pieces[i][j].y+dy) };
+    add(s,q,4);
+  }
+}
+// F15 only. Threshold is experimental. Never synthesize lane choices.
+// Phone phase 3 covered the final ~800 m in the paired drive.
+u32 approachRange(const Guide &g) { return g.phase==3 ? 800u : 300u; }
+u32 dBar(const Guide &g) {
+  if (dFallback || !f15Native() || g.type==11 || g.type==12 || !g.dist || g.dist>approachRange(g)) return 0;
+  return 1+udiv((g.dist-1)*12,approachRange(g));
+}
+bool dClose(const Guide &g) {
+  return !dFallback && f15Native() && g.type!=11 && g.type!=12 && g.dist<=approachRange(g) && (g.dist || g.distS[0]);
+}
+bool dCruise(const Guide &g) {
+  return dUpper && !dFallback && f15Native() && !g.nl && g.dist>approachRange(g) && g.type!=12 && g.type!=11 &&
+    hFrame==1 && hDist==16 && hUnit==13 && hBufA==4 && hBufB==5 && hStreet==12;
+}
+void dRect(Shape &s,int x,int y,int r,int b,u32 tone) {
+  Pt q[4]={{(s16)x,(s16)y},{(s16)r,(s16)y},{(s16)r,(s16)b},{(s16)x,(s16)b}};
+  s.tone=tone; add(s,q,4);
+}
+// Screen x is translated by -30 at mapBox. Observed 6WA L cue has
+// a 27 x 22 head and a shaft centred at x88 (panel 1) or 137 (panel 2).
+void dCue(Shape &s,int x,bool right) {
+  s.n=0;
+  dRect(s,x-4,7,x+4,31,0);
+  int a=right?1:-1;
+  dRect(s,right?x+4:x-13,7,right?x+13:x-4,15,0);
+  Pt tip[3]={{(s16)(x+a*13),0},{(s16)(x+a*27),11},{(s16)(x+a*13),22}};
+  add(s,tip,3);
+}
+void dArm(Shape &s,int cy,int a,int len,int w,bool route) {
+  int dx=isin(a),dy=-icos(a);
+  auto point=[&](int f,int t)->Pt {
+    if(!route){auto r=[](int v){return (v+(v<0?-512:512))/1024;};return {s16(117+r(dx*f)+r(-dy*t)),s16(cy+r(dy*f)+r(dx*t))};}
+    return {(s16)(117+(dx*f-dy*t)/1024),(s16)(cy+(dy*f+dx*t)/1024)};
+  };
+  // Outlined context roads on full-size junctions. Leave compact branches solid.
+  if(!route && len>=40 && s.n+4<=kMaxPieces) {
+    s.tone=1;
+    // Round longitudinal and lateral offsets separately so even diagonal
+    // branches have identical cross sections at both ends.
+    for(int side=-1;side<=1;side+=2){
+      Pt edge[4]={point(4,side*4),point(4,side*7),point(len,side*7),point(len,side*4)};
+      add(s,edge,4);
+    }
+    for(int at=13;at<=28;at+=15){
+      Pt line[4]={point(at,-1),point(at,1),point(at+7,1),point(at+7,-1)};
+      add(s,line,4);
+    }
+    return;
+  }
+  int head=route?(len>35?16:10):0;
+  Pt q[4]={point(-w,-w),point(-w,w),point(len-head+1,w),point(len-head+1,-w)};
+  s.tone=route?0:1;
+  add(s,q,4);
+  if(route) {
+    Pt tip[3]={point(len,0),point(len-head,-2*w-1),point(len-head,2*w+1)};
+    add(s,tip,3);
+  }
+}
+bool dJunction(Shape &s,const Guide &g,bool lanes) {
+  if(g.jtype || !g.nang || g.nang>8 || g.angle < -150 || g.angle>150) return false;
+  int a=g.angle;
+  if(!(((g.type==1 || g.type==49) && a<0) ||
+       ((g.type==2 || g.type==50) && a>0) || (g.type==3 && !a))) return false;
+  int cy=lanes?32:56, r=lanes?26:47, w=lanes?4:7;
+  s.n=0;
+  for(u32 i=0;i<g.nang;i++) {
+    int b=g.ang[i];
+    if(b<=-165 || b>=165 || (b-a<18 && a-b<18)) continue;
+    bool dup=false;
+    for(u32 j=0;j<i;j++) if(g.ang[j]==b) dup=true;
+    if(!dup) dArm(s,cy,b,r-2,lanes?2:4,false);
+  }
+  if(a==45 || a==-45){
+    s.tone=0;
+    fork45(s,117,cy,lanes?59:112,a>0?1:-1,w,lanes?19:33,lanes?7:12);
+    return true;
+  }
+  dRect(s,117-w,cy-w,117+w,lanes?59:112,0);
+  dArm(s,cy,a,r,w,true);
+  return true;
+}
+
+// Construct both edges on the final integer grid. Quarter-circle samples
+// start at the upright tangent and end at the crown. Mirror once per side.
+void finalReturn(Shape &s,int x,int top,int bottom,int radius,bool left,u32 tone) {
+  int r=radius, inner=(r+1)/2, cy=top+r;
+  // Matched lattice samples avoid a peak at the crown on the 32-unit cue.
+  static const short outer16[]={16,16,15,13,10,6,3,0};
+  static const short inner8[]={8,8,7,6,5,4,2,0};
+  int steps=r==16?7:r>=25?9:r>=12?5:r>=9?4:3;
+  s.tone=tone;
+  for(int sign=-1;sign<=1;sign+=2) {
+    Pt prev[2]={{s16(x+sign*r),s16(cy)},{s16(x+sign*inner),s16(cy)}};
+    for(int i=1;i<=steps;i++){
+      int a=udiv(90*i+steps/2,steps);
+      int co=icos(a),si=isin(a);
+      Pt q[4]={prev[0],{s16(x+sign*((r*co+512)>>10)),s16(cy-((r*si+512)>>10))},
+        {s16(x+sign*((inner*co+512)>>10)),s16(cy-((inner*si+512)>>10))},prev[1]};
+      if(r==16){
+        q[1]={s16(x+sign*outer16[i]),s16(cy-outer16[7-i])};
+        q[2]={s16(x+sign*inner8[i]),s16(cy-inner8[7-i])};
+      }
+      add(s,q,4);prev[0]=q[1];prev[1]=q[2];
+    }
+  }
+  int dir=left?-1:1, base=bottom-(bottom-top)*3/10;
+  int tip=x+dir*((r+inner)/2), half=(r*3+2)/4;
+  if(r==16){
+    // Keep the original 19-piece marker boundary before the lane strip.
+    dRect(s,x-r,cy,x-inner,cy+6,tone);dRect(s,x+inner,cy,x+r,cy+6,tone);cy+=6;
+  }
+  dRect(s,x-r,cy,x-inner,left?base:bottom,tone);
+  dRect(s,x+inner,cy,x+r,left?bottom:base,tone);
+  Pt head[3]={{s16(tip-half),s16(base)},{s16(tip+half),s16(base)},{s16(tip),s16(bottom)}};
+  add(s,head,3);
+}
+void f15Layout(Shape &s, const Guide &g) {
+  ReturnList returns; returns.n=0;
+  static Shape strip;
+  bool native = f15Native();
+  if (native && g.nl) {
+    strip.n = strip.tone = 0;
+    addLanes(strip,g.lanes,g.nl,g.side==1,&returns);
+    native = s.n + strip.n + 6 <= kMaxPieces;
+  }
+  static int last = -1;
+  if (last != (int)native && g_log) {
+    last = native;
+    g_log(native ? "CarPlayMenu: HUD: V6E9 F15 adaptive layout" : "CarPlayMenu: HUD: V6D legacy V6A layout");
+  }
+  if (!native) {
+    f15NextMarker(s);
+    u32 firstLane = s.n;
+    addLanes(s,g.lanes,g.nl,g.side==1);
+    f15LaneStrip(s,firstLane);
+    f15CurrentArrow(s);
+    return;
+  }
+  bool lanes = g.nl && strip.n;
+  bool close=dClose(g);
+  bool replace=close && (lanes || g.nang || g.type==1 || g.type==2 ||
+    g.type==3 || g.type==49 || g.type==50 || g.type==6 || g.type==7 ||
+    g.type==19 || (g.type>=28 && g.type<=46));
+  u32 bar=dBar(g);
+  bool junction=false;
+  if (replace) {
+    junction=dJunction(s,g,lanes);
+    if (!junction) f15CenterScale(s,0,117,lanes?32:59,lanes?54:96);
+  } else if (dFallback) {
+    f15CenterScale(s,0,lanes?166:154,lanes?65:29,lanes?34:36);
+  } else {
+    int x=dCruise(g)?167:lanes?168:153;
+    if ((g.type==1 || g.type==2) && !g_fillOn && !g_blinkOn)
+      dCue(s,x,g.type==2);
+    else if ((g.type==49 || g.type==50) && !g_fillOn && !g_blinkOn) {
+      s.n=0; s.tone=0; fork45(s,117,16,33,g.type==49?-1:1,3,16,6);
+      f15CenterScale(s,0,x,16,100);
+    } else f15CenterScale(s,0,x,20,30);
+    if(g.type==1||g.type==2||g.type==49||g.type==50) f15CenterScale(s,0,x+((g.type==1)?-10:(g.type==2)?10:0),20,85);
+  }
+  if (!dFallback && !junction && !g_fillOn && !g_blinkOn && (g.type==4 || g.type==18 || g.type==26)) {
+    int r=replace?(lanes?16:29):dFallback?10:9;
+    int h=replace?(lanes?26:46):dFallback?16:14;
+    int cx=replace?117:dFallback?(lanes?166:154):dCruise(g)?167:lanes?168:153;
+    int cy=replace?(lanes?34:59):dFallback?(lanes?65:29):20;
+    s.n=0;
+    finalReturn(s,cx+(g.side==1?-1:1)*(r/4),cy-h,cy+h,r,g.side!=1,0);
+  }
+  if (lanes) {
+    if(!dFallback && !replace && g.nl<=8){
+      // Separate the maneuver cue from the phone's actual lane count.
+      f15CenterScale(s,0,170,68,108);
+      int n=g.nl, pitch=udiv(kLaneRight-kLaneLeft,n);
+      if(pitch>kLaneMaxW)pitch=kLaneMaxW;
+      int step=n<=4?28:udiv(112,n);
+      int scale=udiv(100*step+pitch/2,pitch);
+      int mid=kLaneLeft+(kLaneRight-kLaneLeft-pitch*n)/2+pitch*n/2;
+      for(u32 i=0;i<strip.n;i++)for(u32 j=0;j<strip.k[i];j++){
+        Pt &p=strip.p[i][j];
+        p.x=s16(117+(p.x-mid)*scale/100);
+        p.y=s16(21+(p.y-101)*(scale>108?108:scale)/100);
+      }
+    } else f15CenterScale(strip,0,117,replace?91:22,replace?128:110);
+    for (u32 i=0;i<strip.n;i++) {
+      for(u32 a=0;a<returns.n;a++){
+        const ReturnSpan &span=returns.spans[a];
+        if(span.begin!=i) continue;
+        int l=999,r=-999,t=999,b=-999;
+        for(u32 z=i;z<span.end;z++)for(u32 j=0;j<strip.k[z];j++){
+          Pt v=strip.p[z][j];
+          if(v.x<l)l=v.x;if(v.x>r)r=v.x;if(v.y<t)t=v.y;if(v.y>b)b=v.y;
+        }
+        int rad=(r-l)*2/5;
+        if(!dFallback && rad>=3 && b-t>=2*rad && s.n+strip.n-span.end+17<=kMaxPieces){
+          finalReturn(s,span.mirror?r-rad:l+rad,t,b,rad,span.mirror,strip.t[i]);
+          i=span.end-1;goto doneLane;
+        }
+      }
+      s.tone=strip.t[i];
+      add(s,strip.p[i],strip.k[i]);
+      doneLane: ;
+    }
+  }
+  if (!replace) {
+    u32 first=s.n;
+    f15OpenArrow(s,lanes ? 8 : 0);
+    if(dCruise(g)){
+      // Preserve outline thickness and shorten only the long parallel legs.
+      for(u32 i=first;i<s.n;i++)for(u32 j=0;j<s.k[i];j++)
+        if(s.p[i][j].y==112)s.p[i][j].y=104;
+    }
+    if(dCruise(g) && g.tilt && g.tilt>=-30 && g.tilt<=30){
+      int co=icos(g.tilt),si=isin(g.tilt);
+      for(u32 i=first;i<s.n;i++)for(u32 j=0;j<s.k[i];j++){
+        Pt &p=s.p[i][j];int x=p.x-117,y=p.y-74;
+        p={s16(117+(co*x-si*y)/1024),s16(74+(si*x+co*y)/1024)};
+      }
+    }
+    if (!dFallback && lanes && g.nl<=8 && s.n+g.nl<=kMaxPieces) {
+      f15CenterScale(s,first,117,69,60);
+      // Same left-to-right lane order as the upper strip. No inferred vehicle lane.
+      int n=(int)g.nl;
+      int w=n<=4?28:udiv(112,n);
+      int left=117-(n*w-2)/2;
+      int right=left+n*w-2;
+      int picks=0;
+      for(int i=0;i<n;i++) if(g.lanes[i].status) picks++;
+      // Group each palette pass. Never guess a lane when the phone reports none.
+      // Keep 2 slots for the approach bar. Monochrome retains the old drawing.
+      int paint=n<=5?2*(n-1):n-1;
+      if(g_fillDim!=4 && s.n+1+2*picks+paint+2<=kMaxPieces) {
+        dRect(s,left,100,right,119,1);
+        for(int i=0;i<n;i++) if(g.lanes[i].status) {
+          int x=left+i*w;
+          dRect(s,x,104,x+w-2,119,3);
+        }
+        for(int i=0;i<n;i++) if(g.lanes[i].status) {
+          int cx=left+i*w+(w-2)/2, half=w/6;
+          Pt q[3]={{s16(cx),106},{s16(cx-half),117},{s16(cx+half),117}};
+          s.tone=4; add(s,q,3);
+        }
+        for(int i=1;i<n;i++) {
+          int x=left+i*w;
+          dRect(s,x-2,100,x,n<=5?107:119,5);
+          if(n<=5) dRect(s,x-2,112,x,119,5);
+        }
+      } else {
+        for(int i=0;i<n;i++){
+          int x=left+i*w;
+          dRect(s,x,100,x+w-2,119,g.lanes[i].status?0:1);
+        }
+        if(n<=5 && s.n+2*(n-1)+2<=kMaxPieces){
+          for(int i=1;i<n;i++){
+            int x=left+i*w;
+            dRect(s,x-2,100,x,107,0);
+            dRect(s,x-2,112,x,119,0);
+          }
+        }
+      }
+    }
+  }
+  if (bar && s.n+2<=kMaxPieces) {
+    // Drain toward the top. Outline the empty section with convex rails.
+    s16 edge=(s16)(24+7*bar);
+    if(edge<108) {
+      if(g_concave && s.n+4<=kMaxPieces) {
+        dRect(s,43,edge,44,107,3);
+        dRect(s,48,edge,49,107,3);
+        dRect(s,43,107,49,108,3);
+      } else dRect(s,43,edge,49,108,1);
+    }
+    dRect(s,43,24,49,edge,0);
+  }
+  if (verbose()) {
+    logf1("CarPlayMenu: HUD: V6E9 lanes %u close %u bar %u",g.nl,close,bar);
+    logf1("CarPlayMenu: HUD: V6E9 phase %u junction %u upper %u",g.phase,junction,dCruise(g));
+  }
+}
+#endif
 u32 g_level = ~0u, g_blinkTick;  // hud_fill / hud_blink state: the level drawn, both buffers hold a phase
 // one picture into buffer buf (emptied first). level: the progress fill 0..8 (hud_fill); high: the blink's bright phase, the whole
 // maneuver in the effect colour. The lanes are added after the effect, so they never fill or blink.
@@ -1673,7 +2082,11 @@ void drawPicture(u16 buf, const Guide &g, u32 level, bool high) {
     allTone(s, 0, 2);
   else
     applyFill(s, level);
+#if defined(HUD_F15_6WA_PROFILE)
+  f15Layout(s,g);
+#else
   addLanes(s, g.lanes, g.nl, g.side == 1);  // the iPhone's lanes under the arrow, while it shows them
+#endif
   callH(kRemoveAll, buf);
   callHB(kSetLineWidth, buf, g_6wb && g_outline ? 6 : 0);  // 6WB hud_outline: the outlines (polygon); JayJay: 6 looks right, 0x16 far too thick
   callHB(kSetFillColor, buf, kFill);          // as the BMW navigation does
@@ -1710,25 +2123,45 @@ void showBuf(u16 old, u16 now) {
 u32 g_firstMs;  // the session's first picture, for one summary line 3 s later (worker)
 bool g_firstDone;
 void drawManeuver(const Guide &g, const char *dn, const char *du, u32 level = 0) {
-  u16 hidden = otherBuf(g_visible);
+  u32 d3begin=nowMs();
+  u16 before=g_visible, frame=hFrame, dist=hDist, unit=hUnit;
+#ifdef HUD_F15_6WA_PROFILE
+  bool upper=dCruise(g);
+  bool change=upper!=dShowingUpper;
+  if (upper) {frame=2; dist=17; unit=14;}
+  if (change) {before=upper?7:hBufB;g_fresh=true;}
+  u16 hidden = upper ? (before==6?7:6) : otherBuf(before);
+#else
+  u16 hidden=otherBuf(before);
+#endif
   drawPicture(hidden, g, level, false);
-  showBuf(g_visible, hidden);
-  callH(kRemoveAll, g_visible);
+  showBuf(before, hidden);
+  callH(kRemoveAll, before);
   g_visible = hidden;
+  if(verbose() && g_log){
+    char line[220];
+    snprintf(line,sizeof line,"D3 swap index=%u type=%u meters=%u exit=%d branches=%u lanes=%u phase=%u frame=%u buffer=%u submit_ms=%u",g.index,g.type,g.dist,g.angle,g.nang,g.nl,g.phase,frame,hidden,nowMs()-d3begin);
+    g_log(line);
+  }
   if (!g_firstDone && !g_firstMs) {
     u32 t = nowMs();
     g_firstMs = t ? t : 1;
   }
   if (g_fresh) {
     callHB(kSetVisibility, hStreet, 1);
-    callHB(kSetVisibility, hDist, 1);
-    callHB(kSetVisibility, hUnit, 1);
+    callHB(kSetVisibility, dist, 1);
+    callHB(kSetVisibility, unit, 1);
     g_fresh = false;
   }
   setText(hStreet, g.road);
-  setText(hDist, dn);
-  setText(hUnit, du);
-  callHB(kSetVisibility, hFrame, 1);
+  setText(dist, dn);
+  setText(unit, du);
+#ifdef HUD_F15_6WA_PROFILE
+  if (change) switchVis(upper?1:2,frame);
+  if (verbose()) logf1("V6E9 panel %u tilt %d meters %u",frame,(u32)g.tilt,g.dist);
+  dShowingUpper=upper;
+#endif
+  callHB(kSetVisibility, frame, 1);
   // The frame's distance bar (its handle known from the set-up): we never set its value, so it would show whatever the cluster has
   // (an F30 6WB showed a bar over the speed, PR #13): hidden, on both terminals.
   if (hBar)
@@ -1738,6 +2171,14 @@ void drawManeuver(const Guide &g, const char *dn, const char *du, u32 level = 0)
   g_shown = true;
 }
 void drawClear() {  // the state the BMW navigation leaves the terminal in at the end of a route
+#ifdef HUD_F15_6WA_PROFILE
+  if (dShowingUpper) {
+    callHB(kSetVisibility,2,0);
+    callH(kRemoveAll,6); callH(kRemoveAll,7);
+    setText(17,""); setText(14,"");
+    dShowingUpper=false; g_visible=hBufB;
+  }
+#endif
   callHB(kSetVisibility, hFrame, 0);
   callH(kRemoveAll, hBufA);
   callH(kRemoveAll, hBufB);
@@ -1877,6 +2318,26 @@ bool g_textsLearnt;  // learnTexts took the navigation's texts in this session
 // On a 6WB every guidance instance is 0x17 or above: handles below that are a 6WA cluster's (issue #10, 1.2.11: a BMW F36 with a 6WB
 // tried issue #9's F25 workaround "0x0c 0x12 0x0f", which moved the texts where the 6WB has nothing). Not taken there, and logged.
 void textOverride() {
+#if defined(HUD_F15_6WA_PROFILE)
+  // Car-specific 6WA profile: issue #60's F15 draws the street at 0x0c with the reported X3 override,
+  // but its distance slot is different. The diagnostic log has an accepted SetText on 0x10. Use the
+  // neighboring F06 6WA mapping for unit 0x0d. Respect an explicitly supplied non-X3 override.
+  u32 th[3];
+  if (readNums("hud_text_handles", th, 3) == 3 && th[0] < 0x100 && th[1] < 0x100 && th[2] < 0x100 &&
+      !(th[0] == 0x0c && th[1] == 0x12 && th[2] == 0x0f)) {
+    hStreet = (u16)th[0];
+    hDist = (u16)th[1];
+    hUnit = (u16)th[2];
+    logf1("CarPlayMenu: HUD: texts on street %u, distance %u, unit %u (custom hud_text_handles override)", hStreet, hDist, hUnit);
+  } else {
+    hStreet = 0x0c;
+    hDist = 0x10;
+    hUnit = 0x0d;
+    logf1("CarPlayMenu: HUD: F15 6WA profile: texts on street %u, distance %u, unit %u", hStreet, hDist, hUnit);
+  }
+  g_textFixed = true;
+  return;
+#else
   u32 th[3];
   if (readNums("hud_text_handles", th, 3) == 3 && th[0] < 0x100 && th[1] < 0x100 && th[2] < 0x100) {
     for (int i = 0; i < 3; i++)
@@ -1898,6 +2359,7 @@ void textOverride() {
     logf1("CarPlayMenu: HUD: texts on street %u, distance %u, unit %u (learnt from the BMW navigation's texts, hud_texts_seen)",
           hStreet, hDist, hUnit);
   }
+#endif
 }
 // ---- the texts' handles from the BMW navigation's own text calls (1.5.0, issue #28) ----------------------------------------------
 // A HUD-only install starts with the CarPlay session, long after the navigation's set-up (200 / 22B), so a cluster whose texts are not
@@ -2424,14 +2886,32 @@ void *worker(void *) {
     }
     char dn[9], du[8];
     splitDist(g, dn, du);
-    int jsum = (int)g.jtype * 7919 + (int)g.nang;
+#if defined(E_LIVE_TILT) && defined(HUD_F15_6WA_PROFILE)
+    if(eMotion && dCruise(g)) g.tilt=eReadTilt(nowMs());
+#endif
+    u32 jsum = (g.jtype * 7919u + g.nang) * 31u + g.side;
     for (u32 i = 0; i < g.nang; i++)
       jsum = jsum * 31 + g.ang[i];
     jsum = jsum * 131 + (int)g.nl;  // the lanes: a change redraws the picture
     for (u32 i = 0; i < g.nl; i++) {
       jsum = jsum * 31 + (int)g.lanes[i].status * 7 + g.lanes[i].hl;
+      jsum = jsum * 31u + g.lanes[i].na;
       for (u32 j = 0; j < g.lanes[i].na; j++)
         jsum = jsum * 31 + g.lanes[i].ang[j];
+    }
+#ifdef HUD_F15_6WA_PROFILE
+    jsum = jsum*67u + (u32)(g.tilt+30);
+    jsum = jsum*64u + dBar(g) + 16u*dClose(g) + 32u*dCruise(g);
+#endif
+    if(verbose() && g_log) {
+      static u32 tick,prev,mi,md;
+      u32 tm=nowMs();
+      if(!g_shown || prev!=jsum || mi!=g.index || (md!=g.dist && tm-tick>=500) || tm-tick>=2000){
+        tick=tm;prev=jsum;mi=g.index;md=g.dist;
+        char line[208];
+        snprintf(line,sizeof line,"D3 state index=%u type=%u meters=%u exit=%d branches=%u lanes=%u phase=%u key=%u",g.index,g.type,g.dist,g.angle,g.nang,g.nl,g.phase,jsum);
+        g_log(line);
+      }
     }
     bool same = g.type == g_lastType && g.index == g_lastIndex && g.angle == g_lastAngle && jsum == g_lastJ;
     bool roadSame = true;
@@ -2497,10 +2977,12 @@ void *worker(void *) {
         if (!du[i])
           break;
       }
-      if (!dSame)
-        setText(hDist, dn);
-      if (!uSame)
-        setText(hUnit, du);
+      u16 dist=hDist, unit=hUnit;
+#ifdef HUD_F15_6WA_PROFILE
+      if (dShowingUpper) {dist=17;unit=14;}
+#endif
+      if (!dSame) setText(dist,dn);
+      if (!uSame) setText(unit,du);
     }
     g_lastType = g.type;
     g_lastIndex = g.index;

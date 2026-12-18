@@ -2,7 +2,7 @@
 
 Apple CarPlay turn-by-turn guidance for the **BMW F15 X5 with NBT Evo, a 6WA instrument cluster and factory head-up display (HUD)**. This fork of [st1ng/nbtevo-carplay-advanced](https://github.com/st1ng/nbtevo-carplay-advanced) adapts the navigation graphics to the F15 using comparisons with factory BMW Navigation, including driving logs, photos and video.
 
-**v1.0.0-beta.1 · First public beta.** Earlier revisions ran on an F15 X5. This build has passed offline checks and still needs in-car validation. **6WB and base clusters are untested.** [Volunteer to test](#feedback-and-testers) before trying a different cluster.
+**v1.0.0-beta.1 · First public beta.** This build passed offline checks and has been installed on the reference F15 X5. Road testing and separate confirmation of cluster and HUD output are pending. **6WB and base clusters are untested.** [Volunteer to test](#feedback-and-testers) before trying a different cluster.
 
 [What it does](#what-it-does) · [Compatibility](#supported-software-and-hardware) · [Prerequisites](#prerequisites) · [Install](#install) · [Troubleshooting](#troubleshooting) · [Removal](#update-or-uninstall) · [Development](#build-and-test)
 
@@ -46,7 +46,7 @@ These are simulations. Download [preview.html](preview.html) and open the saved 
 
 | Configuration | Status |
 | --- | --- |
-| F15 X5, 6WA, factory HUD, NBT Evo iDrive 6 | Reference vehicle. Earlier builds road-tested. Confirm cluster and HUD output separately. |
+| F15 X5, 6WA, factory HUD, NBT Evo iDrive 6 | Installed on the reference vehicle. Road test pending. |
 | F15 X5, 6WB | Untested. Seeking volunteers. |
 | F15 X5, base cluster | Untested. Seeking volunteers. |
 | F16 X6, 6WA | Additional target. Vehicle confirmation pending. |

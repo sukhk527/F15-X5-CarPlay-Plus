@@ -112,8 +112,9 @@ clang -target armv7-none-eabi -march=armv7-a -mfloat-abi=soft -ffreestanding -fP
 # copies of the EABI memcpy/memclr helpers: --allow-multiple-definition keeps one.
 clang "${CF[@]}" -c src/rgkombi.cpp -o out/rgkombi.o
 clang "${CF[@]}" -c src/rghud.cpp -o out/rghud.o
+clang "${CF[@]}" -DHUD_F15_6WA_PROFILE -c src/rghud.cpp -o out/rghud-f15-6wa.o
 for v in kombi most both; do
-  case $v in kombi) D=(-DRGHOOK_KOMBI); O=(out/rgkombi.o) ;; most) D=(-DRGHOOK_MOST); O=(out/rghud.o) ;;
+  case $v in kombi) D=(-DRGHOOK_KOMBI); O=(out/rgkombi.o) ;; most) D=(-DRGHOOK_MOST); O=(out/rghud-f15-6wa.o) ;;
               both) D=(-DRGHOOK_KOMBI -DRGHOOK_MOST); O=(out/rgkombi.o out/rghud.o) ;; esac
   clang -target armv7-none-eabi -march=armv7-a -mfloat-abi=soft -ffreestanding -fPIC -Os -mno-unaligned-access "${D[@]}" \
         -Wno-incompatible-library-redeclaration -Wno-builtin-requires-header -c src/rghook.c -o out/rghook-$v.o

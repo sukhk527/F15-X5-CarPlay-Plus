@@ -1,0 +1,40 @@
+name: Volunteer to test
+description: Sign up for BMW F15 X5 or F16 X6 cluster and HUD testing.
+title: "[Tester] "
+body:
+  - type: markdown
+    attributes:
+      value: Please omit VINs, raw logs, locations and backups. No installation is needed to volunteer.
+  - type: dropdown
+    id: vehicle
+    attributes:
+      label: Vehicle
+      options: ["F15 X5", "F16 X6"]
+    validations:
+      required: true
+  - type: dropdown
+    id: cluster
+    attributes:
+      label: Instrument cluster
+      options: ["6WB", "Base", "6WA", "Unsure"]
+    validations:
+      required: true
+  - type: input
+    id: setup
+    attributes:
+      label: Model year and iDrive version
+      placeholder: "2017, NBT Evo iDrive 6"
+    validations:
+      required: true
+  - type: dropdown
+    id: hud
+    attributes:
+      label: Windshield HUD fitted?
+      options: ["Yes", "No", "Unsure"]
+    validations:
+      required: true
+  - type: textarea
+    id: interest
+    attributes:
+      label: What would you like to test?
+      description: Include your navigation app and whether factory navigation displays directions in the cluster or HUD.
