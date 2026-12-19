@@ -1,4 +1,4 @@
-# BMW F15 X5 CarPlay Cluster and HUD • v1.0.0
+# BMW F15 X5 CarPlay Plus • v1.0.0
 
 First public release for NBT Evo and the 6WA cluster. Includes adaptive maneuver and lane graphics, junctions, an enlarged countdown bar and experimental GPS marker tilt. The internal build ID is V6F1. If you already installed beta 2, you do not need to reinstall.
 

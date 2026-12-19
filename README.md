@@ -1,4 +1,4 @@
-# BMW F15 X5 CarPlay Cluster and HUD
+# BMW F15 X5 CarPlay Plus
 
 [![Download Latest Release](https://img.shields.io/badge/Download-Latest%20Release-176B41?style=for-the-badge&logo=github&logoColor=white)](https://github.com/sukhk527/F15-X5-CarPlay-Cluster-and-HUD/releases/latest)
 
