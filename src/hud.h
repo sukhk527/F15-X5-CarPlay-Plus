@@ -939,7 +939,7 @@ void chooseBox() {
   dUpper = w[0] != '1';
   readWord("hud_e7_tilt", w, sizeof w);
   eMotion = w[0] == 0 || w[0] == '1';
-  if(g_log) g_log(eMotion ? "V6E9 GPS marker rotation enabled (cruise only)" : "V6E9 GPS marker rotation disabled");
+  if(g_log) g_log(eMotion ? "V6F1 GPS marker rotation enabled (cruise only)" : "V6F1 GPS marker rotation disabled");
 #endif
   u32 hv[8];
   int nh = readNums("hud_hide", hv, 8);
@@ -1921,7 +1921,7 @@ void f15Layout(Shape &s, const Guide &g) {
   static int last = -1;
   if (last != (int)native && g_log) {
     last = native;
-    g_log(native ? "CarPlayMenu: HUD: V6E9 F15 adaptive layout" : "CarPlayMenu: HUD: V6D legacy V6A layout");
+    g_log(native ? "CarPlayMenu: HUD: V6F1 F15 adaptive layout" : "CarPlayMenu: HUD: V6D legacy V6A layout");
   }
   if (!native) {
     f15NextMarker(s);
@@ -2059,16 +2059,16 @@ void f15Layout(Shape &s, const Guide &g) {
     s16 edge=(s16)(24+7*bar);
     if(edge<108) {
       if(g_concave && s.n+4<=kMaxPieces) {
-        dRect(s,43,edge,44,107,3);
+        dRect(s,42,edge,43,107,3);
         dRect(s,48,edge,49,107,3);
-        dRect(s,43,107,49,108,3);
-      } else dRect(s,43,edge,49,108,1);
+        dRect(s,42,107,49,108,3);
+      } else dRect(s,42,edge,49,108,1);
     }
-    dRect(s,43,24,49,edge,0);
+    dRect(s,42,24,49,edge,0);
   }
   if (verbose()) {
-    logf1("CarPlayMenu: HUD: V6E9 lanes %u close %u bar %u",g.nl,close,bar);
-    logf1("CarPlayMenu: HUD: V6E9 phase %u junction %u upper %u",g.phase,junction,dCruise(g));
+    logf1("CarPlayMenu: HUD: V6F1 lanes %u close %u bar %u",g.nl,close,bar);
+    logf1("CarPlayMenu: HUD: V6F1 phase %u junction %u upper %u",g.phase,junction,dCruise(g));
   }
 }
 #endif
@@ -2158,7 +2158,7 @@ void drawManeuver(const Guide &g, const char *dn, const char *du, u32 level = 0)
   setText(unit, du);
 #ifdef HUD_F15_6WA_PROFILE
   if (change) switchVis(upper?1:2,frame);
-  if (verbose()) logf1("V6E9 panel %u tilt %d meters %u",frame,(u32)g.tilt,g.dist);
+  if (verbose()) logf1("V6F1 panel %u tilt %d meters %u",frame,(u32)g.tilt,g.dist);
   dShowingUpper=upper;
 #endif
   callHB(kSetVisibility, frame, 1);

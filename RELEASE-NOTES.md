@@ -1,8 +1,16 @@
-# BMW F15 X5 CarPlay Cluster and HUD • v1.0.0-beta.1
-Experimental MOST-only fork of [nbtevo-carplay-advanced](https://github.com/st1ng/nbtevo-carplay-advanced).
-Keep LICENSE and NOTICE, including third-party terms. Noncommercial use only.
-The upstream README describes other platforms too. Reference setup for an existing
-F15 6WA HUD-only setup with the 40 20 140 120 picture box and standard text handles.
+# BMW F15 X5 and F16 X6 CarPlay Cluster and HUD • v1.0.0
+
+First public release for NBT Evo and the 6WA cluster. Includes adaptive maneuver and lane graphics, junctions, an enlarged countdown bar and experimental GPS marker tilt. The internal build ID is V6F1. If you already installed beta 2, you do not need to reinstall.
+
+**Compatibility** — Road-tested on an F15 X5 with 6WA and iDrive 6. The F16 X6 is included on the basis of shared 6WA hardware and awaits independent confirmation. Verify the head unit, cluster and HUD configuration. 6WB and base clusters remain untested on both models.
+
+[Installation and recovery](https://github.com/sukhk527/F15-X5-CarPlay-Cluster-and-HUD/blob/v1.0.0/README.md) · [Volunteer to test](https://github.com/sukhk527/F15-X5-CarPlay-Cluster-and-HUD/issues/new/choose)
+
+- For macOS or Linux, download the source archive with the prebuilt plugin.
+- For Windows, the PowerShell archive upgrades a matching existing 6WA MOST installation only. Review the firmware checks before installation.
+- Open the HTML preview locally to explore the layout without connecting to a car.
+
+The road log confirmed all twelve countdown levels, three- and four-lane guidance and marker tilt in both directions. The session ended during guidance. Arrival clearing and windshield HUD appearance were not independently verified. Lane data depends on the phone. The GPS marker can lag during bends.
 
 ## What moves
 The outlined marker shows recent GPS course change relative to the preceding course.
@@ -47,13 +55,13 @@ and python3 tests/check_v6d.py. See build.sh for the ARM build.
 Before release report tested firmware, units, day/night contrast, recentering,
 lane transitions and failures. Do not claim compatibility with other cars.
 
-## v1.0.0-beta.1 approach
+## v1.0.0 approach
 Phase 3 starts the detailed approach at up to 800 m. Other phases retain 300 m.
 The left bar drains toward its top in twelve steps. Convex mode uses a dim track.
 The preview simulates phase 3 at 800 m. These thresholds are estimates.
 Lane selection still depends on phone data. GPS tilt and U-turn geometry are unchanged.
 
-## v1.0.0-beta.1 • cluster spacing
+## v1.0.0 • cluster spacing
 In cruise the marker ends higher to clear the odometer. During lane preview the
 turn cue sits beside the position arrow. The lane row and road share a center.
 Approach timing and phone lane choices are unchanged. Check both sides of

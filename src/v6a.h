@@ -27,7 +27,7 @@ static void log_text(const char *s) {
   if (logfd == -2 || v6bytes + n + 128 > V6A_LIMIT) v6open();
   if (logfd >= 0) {
     int k = snprintf(v6line, sizeof v6line,
-      "V6E9 start=%u ms=%u part=%u seq=%u lost=%u %s%s",
+      "V6F1 start=%u ms=%u part=%u seq=%u lost=%u %s%s",
       rg_start_ms, rg_now_ms()-rg_start_ms, v6part, ++v6seq,
       __atomic_load_n(&v6lost, __ATOMIC_RELAXED), s, n && s[n-1]=='\n' ? "" : "\n");
     if (k > 0 && (unsigned)k < sizeof v6line) {

@@ -23,7 +23,7 @@ int main(){
 
     static Shape base;
     base=s;
-    for(unsigned phase: {0u,3u}) for(unsigned d: {801u,800u,480u,301u,300u,150u,1u,0u}){
+    for(unsigned phase: {0u,3u}) for(unsigned d: {801u,800u,274u,91u,30u,480u,301u,300u,150u,1u,0u}){
       g.phase=phase;unsigned range=phase==3?800:300;g.dist=d;g.distS[0]='0';
       s=base;
       f15Layout(s,g);
@@ -31,7 +31,7 @@ int main(){
       assert(dClose(g)==near);
       unsigned bar=dBar(g);
       assert(bar==(near?(12*d+range-1)/range:0));
-      if(bar)assert(s.p[s.n-1][0].y==24 && s.p[s.n-1][2].y==24+7*bar);
+      if(bar)assert(s.p[s.n-1][0].x==42 && s.p[s.n-1][2].x==49 && s.p[s.n-1][0].y==24 && s.p[s.n-1][2].y==24+7*bar);
       unsigned end=s.n-(bar?bar==12?1:4:0);
       bool repl=near && (n||t==1||t==2||t==3||t==49||t==50||t==6||t==7||t==19||(t>=28&&t<=46));
       assert(end>=(repl?1:7)+(n?1:0));
@@ -48,7 +48,7 @@ int main(){
         for(unsigned j=0;j<s.k[i];j++){
           Pt p=s.p[i][j];
           assert(p.x>=0 && p.x<175 && p.y>=0 && p.y<=120);
-          if(i>=end) assert(p.x>=13 && p.x<=19);
+          if(i>=end) assert(p.x>=12 && p.x<=19);
           else assert(p.x>19);
           if(!repl && n && i>=road && i<end)assert(p.y>=100 && p.y<=119);
           if(!repl && n && i>=road-6 && i<road)assert(p.y>=44 && p.y<=96);

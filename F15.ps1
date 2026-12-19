@@ -1,8 +1,8 @@
 #requires -Version 5.1
-# F15 6WA V6E9. Run in Park. No password storage or automatic uploads.
+# F15 6WA V6F1. Run in Park. No password storage or automatic uploads.
 param([ValidateSet('menu','bmw','carplay','tiltlog','folder','check','auto','tilt','lower','v6c')][string]$Action='menu')
 $ErrorActionPreference='Stop'
-$folder=Join-Path $env:USERPROFILE 'F15-HUD-V6E9-Logs'
+$folder=Join-Path $env:USERPROFILE 'F15-HUD-V6F1-Logs'
 $ssh=Join-Path $env:SystemRoot 'System32/OpenSSH/ssh.exe'
 
 function Invoke-F15Remote([string]$Command,[string]$Destination) {
@@ -38,20 +38,20 @@ function Save-F15Log($Label) {
     $last=''
     foreach ($line in [IO.File]::ReadLines("$base.log")) {
         if ($line -eq '--- CURRENT ---') {$current=$true; continue}
-        if (!$current -or !$line.StartsWith('V6E9 ')) {continue}
+        if (!$current -or !$line.StartsWith('V6F1 ')) {continue}
         $n++
         if ($line -match 'HUD .*fkt') {$h++}
         if ($line -match 'RG 0x520') {$r++}
-        if ($line -match 'V6E9 lanes [1-9]') {$l++}
+        if ($line -match 'V6F1 lanes [1-9]') {$l++}
         if ($line -match 'junction 1 ') {$j++}
         if ($line.Contains('D3 swap ')) {$s++}
         if ($line.Contains('D3 NMEA ')) {$g++}
-        if ($line -match '^V6E9 .*?lost=\d+') {$last=$Matches[0]}
+        if ($line -match '^V6F1 .*?lost=\d+') {$last=$Matches[0]}
     }
-    Write-Host "Current V6E9 lines $n | HUD $h | route $r | swaps $s"
+    Write-Host "Current V6F1 lines $n | HUD $h | route $r | swaps $s"
     Write-Host "Lane records $l | junction records $j | NMEA $g"
     Write-Host $last
-    if (!$n -or !$h) {Write-Warning 'No current V6E9 HUD traffic. Check debug logging and CarPlay.'}
+    if (!$n -or !$h) {Write-Warning 'No current V6F1 HUD traffic. Check debug logging and CarPlay.'}
 }
 function Invoke-F15Action($Choice) {
     switch ($Choice) {
@@ -78,7 +78,7 @@ $actions=@('exit','bmw','carplay','tiltlog','folder','check','auto','tilt','lowe
 while ($true) {
     Write-Host @'
 
-F15 6WA  /  V6E9                 Use in Park
+F15 6WA  /  V6F1                 Use in Park
 1  Save BMW Navigation    2  Save CarPlay    3  Save tilt test
 4  Open logs              5  Check settings
 6  Upright automatic            7  Rotation (default)
