@@ -1,6 +1,6 @@
 # BMW F15 X5 CarPlay Plus
 
-[![Download Latest Release](https://img.shields.io/badge/Download-Latest%20Release-176B41?style=for-the-badge&logo=github&logoColor=white)](https://github.com/sukhk527/F15-X5-CarPlay-Cluster-and-HUD/releases/latest)
+[![Download Latest Release](https://img.shields.io/badge/Download-Latest%20Release-176B41?style=for-the-badge&logo=github&logoColor=white)](https://github.com/sukhk527/F15-X5-CarPlay-Plus/releases/latest)
 
 Apple CarPlay turn-by-turn guidance for the **BMW F15 X5 with NBT Evo, a 6WA instrument cluster and factory head-up display (HUD)**. This fork of [st1ng/nbtevo-carplay-advanced](https://github.com/st1ng/nbtevo-carplay-advanced) adapts the navigation graphics to the F15 using comparisons with factory BMW Navigation, including driving logs, photos and video.
 
@@ -72,11 +72,11 @@ The reference head unit reported `NBTEvo_ID5_2403_Release-ID5_2403-525-2403A-Bui
 
 ### 1. Download the fork
 
-Choose **Code → Download ZIP** on [this fork](https://github.com/sukhk527/F15-X5-CarPlay-Cluster-and-HUD), extract it and open a terminal in the directory containing `carplay-advanced.sh` and `plugin/`. Alternatively, use Git.
+Choose **Code → Download ZIP** on [this fork](https://github.com/sukhk527/F15-X5-CarPlay-Plus), extract it and open a terminal in the directory containing `carplay-advanced.sh` and `plugin/`. Alternatively, use Git.
 
 ```sh
-git clone https://github.com/sukhk527/F15-X5-CarPlay-Cluster-and-HUD.git
-cd F15-X5-CarPlay-Cluster-and-HUD
+git clone https://github.com/sukhk527/F15-X5-CarPlay-Plus.git
+cd F15-X5-CarPlay-Plus
 ```
 
 Verify the files using the command for your computer. Stop if the manifest is missing, a file fails or this checkout still contains only upstream code.
@@ -227,7 +227,7 @@ See [release notes](RELEASE-NOTES.md) for GPS behavior and limitations. Offline 
 
 ## Feedback and testers
 
-If you own an F15 X5 with a **6WB or base cluster**, please open a [new issue in this fork](https://github.com/sukhk527/F15-X5-CarPlay-Cluster-and-HUD/issues/new) with **[Tester]** in the title. F16 X6 owners with 6WA are also welcome.
+If you own an F15 X5 with a **6WB or base cluster**, please open a [new issue in this fork](https://github.com/sukhk527/F15-X5-CarPlay-Plus/issues/new) with **[Tester]** in the title. F16 X6 owners with 6WA are also welcome.
 
 Include your model year, cluster type, iDrive version, whether you have a factory HUD and what BMW Navigation currently shows on each display. You can volunteer without installing anything. Wait for a build suited to your hardware before testing.
 

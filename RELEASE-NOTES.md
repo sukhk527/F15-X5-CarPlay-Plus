@@ -4,7 +4,7 @@ First public release for NBT Evo and the 6WA cluster. Includes adaptive maneuver
 
 **Compatibility** — Road-tested on an F15 X5 with 6WA and iDrive 6. The F16 X6 is included on the basis of shared 6WA hardware and awaits independent confirmation. Verify the head unit, cluster and HUD configuration. 6WB and base clusters remain untested on both models.
 
-[Installation and recovery](https://github.com/sukhk527/F15-X5-CarPlay-Cluster-and-HUD/blob/v1.0.0/README.md) · [Volunteer to test](https://github.com/sukhk527/F15-X5-CarPlay-Cluster-and-HUD/issues/new/choose)
+[Installation and recovery](https://github.com/sukhk527/F15-X5-CarPlay-Plus/blob/v1.0.0/README.md) · [Volunteer to test](https://github.com/sukhk527/F15-X5-CarPlay-Plus/issues/new/choose)
 
 - For macOS or Linux, download the source archive with the prebuilt plugin.
 - For Windows, the PowerShell archive upgrades a matching existing 6WA MOST installation only. Review the firmware checks before installation.
