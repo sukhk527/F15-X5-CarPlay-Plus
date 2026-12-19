@@ -2,7 +2,9 @@
 
 Apple CarPlay turn-by-turn guidance for the **BMW F15 X5 with NBT Evo, a 6WA instrument cluster and factory head-up display (HUD)**. This fork of [st1ng/nbtevo-carplay-advanced](https://github.com/st1ng/nbtevo-carplay-advanced) adapts the navigation graphics to the F15 using comparisons with factory BMW Navigation, including driving logs, photos and video.
 
-**v1.0.0-beta.1 · First public beta.** This build passed offline checks and has been installed on the reference F15 X5. Road testing and separate confirmation of cluster and HUD output are pending. **6WB and base clusters are untested.** [Volunteer to test](#feedback-and-testers) before trying a different cluster.
+The BMW F16 X6 with the same NBT Evo and 6WA setup should also work, but compatibility remains unconfirmed.
+
+**v1.0.0 · First public release.** The wider countdown bar was road-tested on the F15 X5. **6WB and base clusters are untested.** [Volunteer to test](#feedback-and-testers) before trying a different cluster.
 
 [What it does](#what-it-does) · [Compatibility](#supported-software-and-hardware) · [Prerequisites](#prerequisites) · [Install](#install) · [Troubleshooting](#troubleshooting) · [Removal](#update-or-uninstall) · [Development](#build-and-test)
 
@@ -30,10 +32,11 @@ On supported iDrive 5 systems, the original full plugin also offers full-screen 
 
 The iPhone supplies the maneuver, street, distance and available lane guidance. The plugin draws directions in the area used by BMW Navigation. The cluster and windshield HUD can show different information. This project focuses on guidance symbols and text, not a full map.
 
-| Cruise | Lane guidance | Approaching a fork |
-| --- | --- | --- |
-| ![Current marker with upper distance and upcoming turn](docs/cluster/cruise.png) | ![Three lane choices with the right lane highlighted](docs/cluster/lanes.png) | ![Detailed fork and a countdown bar](docs/cluster/fork.png) |
-| The next turn and distance sit above the current marker. | The recommended lane is highlighted and distance moves to the lower left. | The junction takes over the center and the bar counts down on the left. |
+| Daytime · White | Nighttime · Amber |
+| --- | --- |
+| **Cruise**<br>![Daytime cruise. The distance and next turn appear above the current direction marker.](docs/cluster/cruise-day.png) | **Cruise**<br>![Nighttime cruise. The distance and next turn appear above the current direction marker.](docs/cluster/cruise.png) |
+| **Lane guidance**<br>![Daytime lane guidance. The right lane is highlighted and the distance moves to the lower left.](docs/cluster/lanes-day.png) | **Lane guidance**<br>![Nighttime lane guidance. The right lane is highlighted and the distance moves to the lower left.](docs/cluster/lanes.png) |
+| **Approaching a fork**<br>![Daytime approaching a fork. The junction fills the center and the bar on the left counts down.](docs/cluster/fork-day.png) | **Approaching a fork**<br>![Nighttime approaching a fork. The junction fills the center and the bar on the left counts down.](docs/cluster/fork.png) |
 
 These are simulations. Download [preview.html](preview.html) and open the saved file locally to explore day and night colors, turns, lanes and roundabouts.
 
@@ -46,7 +49,7 @@ These are simulations. Download [preview.html](preview.html) and open the saved 
 
 | Configuration | Status |
 | --- | --- |
-| F15 X5, 6WA, factory HUD, NBT Evo iDrive 6 | Installed on the reference vehicle. Road test pending. |
+| F15 X5, 6WA, factory HUD, NBT Evo iDrive 6 | Road-tested with the wider countdown bar. |
 | F15 X5, 6WB | Untested. Seeking volunteers. |
 | F15 X5, base cluster | Untested. Seeking volunteers. |
 | F16 X6, 6WA | Additional target. Vehicle confirmation pending. |
@@ -153,7 +156,7 @@ Start a route in Apple Maps. Compare the maneuver and distance with the phone. C
 
 ### Windows PowerShell
 
-The root `F15.ps1` in the source tree handles logging and layout changes. **It is not the Windows installer.** The separate v1.0.0-beta.1 PowerShell kit is for an existing, matching 6WA MOST installation on the reference firmware. It checks firmware and original file hashes. Never bypass a mismatch. For a first installation use the macOS/Linux procedure above.
+The root `F15.ps1` in the source tree handles logging and layout changes. **It is not the Windows installer.** The separate v1.0.0 PowerShell kit is for an existing, matching 6WA MOST installation on the reference firmware. It checks firmware and original file hashes. Never bypass a mismatch. For a first installation use the macOS/Linux procedure above.
 
 If you have the separate kit, extract it and open PowerShell in `F15-PowerShell`. Review the script before unblocking it. Use Windows OpenSSH and run each command separately, stopping on errors.
 
@@ -230,4 +233,33 @@ Please keep VINs, unedited driving logs, GPS coordinates, destinations and vehic
 
 ## Credits and license
 
-Thanks to [st1ng and the original contributors](https://github.com/st1ng/nbtevo-carplay-advanced) for the NBT Evo CarPlay integration that made this work possible. This fork retains the [PolyForm Noncommercial License 1.0.0](LICENSE) and the third-party terms in [NOTICE](NOTICE).
+Thanks to [st1ng](https://github.com/st1ng) for creating [nbtevo-carplay-advanced](https://github.com/st1ng/nbtevo-carplay-advanced), the NBT Evo CarPlay integration this fork builds on.
+
+### Upstream contributors
+
+- [ghackt](https://github.com/ghackt) fixed iAP2 connectivity, improved 6WB detection, windshield HUD support and text handling, and added firmware support, menu controls and the `check` action.
+- [FreZZZeR](https://github.com/FreZZZeR) contributed `hud_box`, `hud_hide`, the F30 Build 66 scan and documentation.
+- [Barlows](https://github.com/Barlows) added full-screen CarPlay support for 1607.
+- [michalkulesza](https://github.com/michalkulesza) contributed support for build 1811.
+- **tangshijiao** contributed Chinese menu and UTF-16 text support and helped identify 6WB clusters during setup.
+- **drk9106** helped with F06 text fields and the iDrive 6 touchpad.
+- **nedelcovicileo-gif** provided feedback on the F10 6WB cluster.
+
+### Vehicle testing
+
+Thanks to the owners who tested the upstream integration and shared logs, handle maps and files.
+
+- **cfrogjump** (F25), **mrmilankd** (F31), **judirado-byte** and **jdog-35** (F32)
+- **Barlows** (F20), **itstheodor** (F36) and **Sir-Gordon** (F06)
+- **orionroad**, **F31-6MT**, **Zhilongluo**, **jskmsn-sketch** and **ONSS12**
+
+### Projects and references
+
+- **nanaisu** documented the HMI plugin interface, MOST/DSI client, HUD layout and Ethernet KOMBI routing in [NBT-AAD](https://github.com/Sq00ky/Supra-iDrive6-Android-Auto). The integration also uses its captured route graph.
+- **Yalozo** developed [NBT-AAD USB Tools](https://github.com/Yalozo/nbt-aad-usb-tools), the basis for the installer’s pre-installation checks.
+- [Mapbox Navigation SDK for iOS](https://github.com/mapbox/mapbox-navigation-ios) v0.40.0 supplied the ISC-licensed maneuver and lane drawings converted to HUD polygons.
+- [ftojke/BMW-iDrive6-CarPlay-HUD](https://github.com/ftojke/BMW-iDrive6-CarPlay-HUD), [JayJay3071/nbt-android-auto](https://github.com/JayJay3071/nbt-android-auto), [luka-dev/mib2q-carplay-rgi](https://github.com/luka-dev/mib2q-carplay-rgi) and [f-io/LIVI](https://github.com/f-io/LIVI) shared findings and data formats that helped the upstream project.
+
+### License
+
+This fork retains the [PolyForm Noncommercial License 1.0.0](LICENSE) and the third-party terms in [NOTICE](NOTICE).
