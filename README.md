@@ -1,5 +1,7 @@
 # BMW F15 X5 CarPlay Cluster and HUD
 
+[![Download Latest Release](https://img.shields.io/badge/Download-Latest%20Release-176B41?style=for-the-badge&logo=github&logoColor=white)](https://github.com/sukhk527/F15-X5-CarPlay-Cluster-and-HUD/releases/latest)
+
 Apple CarPlay turn-by-turn guidance for the **BMW F15 X5 with NBT Evo, a 6WA instrument cluster and factory head-up display (HUD)**. This fork of [st1ng/nbtevo-carplay-advanced](https://github.com/st1ng/nbtevo-carplay-advanced) adapts the navigation graphics to the F15 using comparisons with factory BMW Navigation, including driving logs, photos and video.
 
 The BMW F16 X6 with the same NBT Evo and 6WA setup should also work, but compatibility remains unconfirmed.
