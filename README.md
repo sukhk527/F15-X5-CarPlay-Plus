@@ -6,13 +6,13 @@ Apple CarPlay turn-by-turn guidance for the **BMW F15 X5 with NBT Evo, a 6WA ins
 
 The BMW F16 X6 with the same NBT Evo and 6WA setup should also work, but compatibility remains unconfirmed.
 
-**[Download guided setup for Windows and macOS](https://github.com/sukhk527/F15-X5-CarPlay-Plus/releases/download/v1.1.0-beta.6/CarPlayPlus-Setup-v1.1.0-beta.6.zip)** · v1.1.0-beta.6 prerelease · [Installation instructions](#install)
+**[Download guided setup for Windows and macOS](https://github.com/sukhk527/F15-X5-CarPlay-Plus/releases/download/v1.1.0-beta.7/CarPlayPlus-Setup-v1.1.0-beta.7.zip)** · v1.1.0-beta.7 prerelease · [Installation instructions](#install)
 
 ## Preview the installers
 
-![Windows and macOS guided setup menus](docs/setup/Menus-beta6.png)
+![Windows and macOS guided setup menus](docs/setup/Menus-beta7.png)
 
-[Download the interactive walkthrough](https://github.com/sukhk527/F15-X5-CarPlay-Plus/releases/download/v1.1.0-beta.6/Menus-beta6.html) and open it in a browser. The demo runs offline and simulates the checks. It cannot read your car or install software. The same walkthrough is in `docs/setup/Menus-beta6.html` in the ZIP.
+[Download the interactive walkthrough](https://github.com/sukhk527/F15-X5-CarPlay-Plus/releases/download/v1.1.0-beta.7/Menus-beta7.html) and open it in a browser. The demo runs offline and simulates the checks. It cannot read your car or install software. The same walkthrough is in `docs/setup/Menus-beta7.html` in the ZIP.
 
 Try **1 → 2 → 1** for an F15 with a 6WA cluster and factory HUD. The first choice starts setup, the second selects the cluster, and the third confirms the windshield HUD.
 
@@ -80,7 +80,7 @@ The reference head unit reported `NBTEvo_ID5_2403_Release-ID5_2403-525-2403A-Bui
 **One ZIP includes both launchers and the prebuilt plugin.** You do not need to install the upstream project first. The guided setup opens a console with numbered choices. You can complete it without copying commands or changing system settings manually.
 
 1. Read the [compatibility table](#supported-software-and-hardware) and [prerequisites](#prerequisites). Confirm your cluster and HUD from the vehicle equipment list. The launcher cannot identify your physical cluster.
-2. Open [Releases](https://github.com/sukhk527/F15-X5-CarPlay-Plus/releases) and find **v1.1.0-beta.6**. Under **Assets**, choose `CarPlayPlus-Setup-v1.1.0-beta.6.zip`. GitHub’s automatic source archives and the older v1.0.0 Windows upgrade kit use different instructions.
+2. Open [Releases](https://github.com/sukhk527/F15-X5-CarPlay-Plus/releases) and find **v1.1.0-beta.7**. Under **Assets**, choose `CarPlayPlus-Setup-v1.1.0-beta.7.zip`. GitHub’s automatic source archives and the older v1.0.0 Windows upgrade kit use different instructions.
 3. Extract the entire ZIP into a new, writable folder on your computer. Open **CarPlayPlus** and read **START-HERE.txt**. Keep all files together and preserve previous backups.
 4. Double-click the launcher for your computer. **Option 4** checks the local files without connecting to the car. Run it first, then reopen the launcher when ready.
 
@@ -91,6 +91,8 @@ The reference head unit reported `NBTEvo_ID5_2403_Release-ID5_2403-525-2403A-Bui
 | First installation | **1** · First install | **1** · First install or upgrade |
 | Existing installation | Use macOS for upgrades | **1** · First install or upgrade |
 | Read settings or status | **2** | **2** |
+| Verify offline | **4** | **4** |
+| 6WB windshield only | **5** | **5** |
 | Resume calibration after a successful install | **3** | **3** |
 
 ### Cluster profiles
@@ -136,7 +138,7 @@ Open **Start-Mac.command** in Finder. Terminal opens automatically. If macOS ask
 2. Verify the first SSH fingerprint against your own head unit. Stop on a mismatch. Enter the head unit password when prompted. Several prompts are normal.
 3. Review the dry run. It can stage temporary files. Look for **iDrive 6**, **HUD-only**, **MOST**, sufficient space and a successful dry run. Stop on errors, unfamiliar firmware or unexpected HMI changes.
 4. **At the installation prompt, press Enter to cancel or type `YES` to install.** Keep power and ENET connected until setup finishes. Preserve the backup folder shown below.
-5. A first install fills missing profile calibration values. If calibration stops, the plugin may already be installed. Confirm installation success before using **3**. This option fills missing values and stops on conflicting values. Review [calibration](#5-check-the-f15-calibration) before changing an existing setup.
+5. A first install fills missing profile calibration values. If calibration stops, the plugin may already be installed. Confirm installation success before using **3**. This option fills missing values and stops on conflicting values. Only on 6WA, review [calibration](#5-check-the-f15-calibration) before changing an existing setup.
 
 | Backup location | What to keep |
 | --- | --- |
@@ -254,6 +256,10 @@ Start a route in Apple Maps. Compare the maneuver and distance with the phone. C
 
 ### Capture a comparison log
 
+**Already running beta.6?** Extract beta.7 on your computer and use its capture tools. No head unit reinstall is needed. The helpers keep the previous and current raw logs together and summarize only the current segment. Standard records come from the upstream renderer used for base and 6WB. Tagged lines include extra 6WA diagnostics. Format counts do not identify hardware.
+
+Lane messages are received data, not proof of a displayed lane. External shapes and bar updates count observed traffic. Outgoing shapes count drawing requests. GPS, swap and junction counts apply only to tagged logs.
+
 Enable **HUD effects → HUD debug log** if available. For a BMW Navigation baseline, keep CarPlay connected without active phone guidance. For the CarPlay leg, end BMW guidance and start a phone route. **Park and save each leg before disconnecting CarPlay**. Reconnect between legs. Use only the command for the leg just completed.
 
 ```sh
@@ -302,7 +308,7 @@ See [release notes](RELEASE-NOTES.md) for GPS behavior and limitations. Offline 
 
 If you own an F15 X5 with a **6WB or base cluster**, please open a [new issue in this fork](https://github.com/sukhk527/F15-X5-CarPlay-Plus/issues/new) with **[Tester]** in the title. F16 X6 owners with 6WA are also welcome.
 
-Include your model year, cluster type, iDrive version, whether you have a factory HUD and what BMW Navigation currently shows on each display. You can volunteer without installing anything. Wait for a build suited to your hardware before testing.
+Include your model year, cluster type, iDrive version, whether you have a factory HUD and what BMW Navigation currently shows on each display. You can volunteer without installing anything. Use the experimental profile matching your hardware.
 
 Please keep VINs, unedited driving logs, GPS coordinates, destinations and vehicle backups out of public issues.
 

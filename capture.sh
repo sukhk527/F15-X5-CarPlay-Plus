@@ -11,5 +11,41 @@ echo "--- CURRENT ---"
 on -f hu-omap cat /var/iap/rghook.log' > "$f" || { echo "SSH failed. Partial capture at $f"; exit 1; }
 mv "$f" "$f.log"
 echo "Saved $f.log"
-awk '/^--- CURRENT ---/{c=1;next} c&&/^V6F1 /{v++;last=$0;if(/HUD .*fkt/)h++;if(/RG 0x520/)r++;if(/picture box/)print} END{print "Current V6F1 lines",v+0,"HUD",h+0,"route",r+0;split(last,a," ");print a[3],a[4],a[5],a[6];if(!v){print "No current V6F1 records. Check the active MOST build.";exit 1}if(!h)print "No HUD traffic yet. Check debug_log and the CarPlay connection."}' "$f.log"
-awk '/^--- CURRENT ---/{c=1;next} c&&/^V6F1 /{if(/D3 location packets/)x=$0;if(/D3 NMEA /)n++;if(/D3 swap /)s++;if(/HUD seen .*fkt 227 /)b++;if(/HUD seen .*fkt 21d /)p++}END{print "External shapes",p+0,"bar updates",b+0,"CarPlay swaps",s+0,"NMEA",n+0;if(x)print x;if(!n)print "No recognized, checksum-valid navigation sentences in current segment."}' "$f.log"
+LC_ALL=C awk '
+{sub(/\r$/, "")}
+/^--- CURRENT ---$/ {current=1;next}
+!current {next}
+/^V6(F1|E9) / {
+  custom++; if (/lost=[0-9]+/) last=$3 " " $4 " " $5 " " $6
+  if (/D3 NMEA /) gps++
+  if (/D3 swap /) swaps++
+  if (/D3 location packets=/) location=$0
+  if (/junction 1 /) junction++
+  if (/V6(F1|E9) lanes [1-9]/) active++
+  sub(/^V6(F1|E9) start=[0-9]+ ms=[0-9]+ part=[0-9]+ seq=[0-9]+ lost=[0-9]+ /,"")
+  tagged=1
+}
+{
+  if (!tagged && /^(CarPlayMenu: HUD|RG 0x520|lanes [0-9]+|most:)/) standard++
+  tagged=0
+  if (/^CarPlayMenu: HUD .*fkt /) {
+    h++
+    if (/^CarPlayMenu: HUD seen .*fkt 21d /) shapes++
+    if (/^CarPlayMenu: HUD seen .*fkt 227 /) bars++
+    if (/^CarPlayMenu: HUD out .*fkt 21d /) sent++
+  }
+  if (/^RG 0x520/) route++
+  if (/^lanes [0-9]+[ :]/) lanes++
+  if (/^CarPlayMenu: HUD: (picture box |drawing on HUDTerminal |cluster layout )/) print
+}
+END {
+  print "Current | standard records",standard+0,"| tagged lines",custom+0,"| HUD",h+0,"| route",route+0,"| lane messages",lanes+0
+  print "External shapes",shapes+0,"| bar updates",bars+0,"| outgoing shapes",sent+0
+  if (custom) {
+    print "Tagged only | swaps",swaps+0,"| active lane records",active+0,"| junctions",junction+0,"| NMEA",gps+0
+    if(last) print last
+    if(location) print location
+  }
+  if(!custom && !standard){print "No recognized current records. Check debug logging and CarPlay.";exit 1}
+  if(!h) print "No HUD function messages in the current segment."
+}' "$f.log"

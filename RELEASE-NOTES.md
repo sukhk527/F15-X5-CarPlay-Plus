@@ -1,4 +1,7 @@
-# Guided setup v1.1.0-beta.6
+# Guided setup v1.1.0-beta.7
+
+Beta.7 recognizes standard base and 6WB logs alongside tagged 6WA logs.
+Use the updated computer tools without reinstalling the plugin.
 
 Answer two questions using your vehicle equipment list.
 

@@ -10,7 +10,7 @@ $(cat calibrate.sh)"
 }
 run_setup() {
   cat <<'MENU'
-BMW F15 X5 CarPlay Plus   |   Guided setup v1.1.0-beta.6
+BMW F15 X5 CarPlay Plus   |   Guided setup v1.1.0-beta.7
 Read START-HERE.txt first. Confirm F15, NBT Evo iDrive 6 and cluster type.
 Only 6WA with factory HUD has been road-tested.
 

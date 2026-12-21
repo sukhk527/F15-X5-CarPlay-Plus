@@ -34,30 +34,47 @@ function Save-F15Log($Label) {
     [IO.File]::Move("$base.partial","$base.log")
     Write-Host "Saved $base.log"
     $current=$false
-    $n=$h=$r=$l=$j=$s=$g=0
+    $standard=$n=$h=$r=$l=$j=$s=$g=$lanes=$shapes=$bars=$sent=0
     $last=''
     foreach ($line in [IO.File]::ReadLines("$base.log")) {
         if ($line -eq '--- CURRENT ---') {$current=$true; continue}
-        if (!$current -or !$line.StartsWith('V6F1 ')) {continue}
-        $n++
-        if ($line -match 'HUD .*fkt') {$h++}
-        if ($line -match 'RG 0x520') {$r++}
-        if ($line -match 'V6F1 lanes [1-9]') {$l++}
-        if ($line -match 'junction 1 ') {$j++}
-        if ($line.Contains('D3 swap ')) {$s++}
-        if ($line.Contains('D3 NMEA ')) {$g++}
-        if ($line -match '^V6F1 .*?lost=\d+') {$last=$Matches[0]}
+        if (!$current) {continue}
+        $msg=$line
+        if ($line -match '^V6(E9|F1) ') {
+            $n++
+            if ($line -match 'V6(E9|F1) lanes [1-9]') {$l++}
+            if ($line -match 'junction 1 ') {$j++}
+            if ($line.Contains('D3 swap ')) {$s++}
+            if ($line.Contains('D3 NMEA ')) {$g++}
+            if ($line -match '^V6(E9|F1) start=\d+ ms=\d+ part=\d+ seq=\d+ lost=\d+ ') {
+                $last=$Matches[0]
+                $msg=$line.Substring($last.Length)
+            }
+        } elseif ($line -match '^(CarPlayMenu: HUD|RG 0x520|lanes [0-9]+|most:)') {$standard++}
+        if ($msg -match '^CarPlayMenu: HUD .*fkt ') {
+            $h++
+            if ($msg -match '^CarPlayMenu: HUD seen .*fkt 21d ') {$shapes++}
+            if ($msg -match '^CarPlayMenu: HUD seen .*fkt 227 ') {$bars++}
+            if ($msg -match '^CarPlayMenu: HUD out .*fkt 21d ') {$sent++}
+        }
+        if ($msg -match '^RG 0x520') {$r++}
+        if ($msg -match '^lanes [0-9]+[ :]') {$lanes++}
+        if ($msg -match '^CarPlayMenu: HUD: (picture box |drawing on HUDTerminal |cluster layout )') {Write-Host $msg}
     }
-    Write-Host "Current V6F1 lines $n | HUD $h | route $r | swaps $s"
-    Write-Host "Lane records $l | junction records $j | NMEA $g"
-    Write-Host $last
-    if (!$n -or !$h) {Write-Warning 'No current V6F1 HUD traffic. Check debug logging and CarPlay.'}
+    Write-Host "Current | standard records $standard | tagged lines $n | HUD $h | route $r | lane messages $lanes"
+    Write-Host "External shapes $shapes | bar updates $bars | outgoing shapes $sent"
+    if ($n) {
+        Write-Host "Tagged only | swaps $s | active lane records $l | junctions $j | NMEA $g"
+        if ($last) {Write-Host $last}
+    }
+    if (!$n -and !$standard) {Write-Warning 'No recognized current records. Check debug logging and CarPlay.'}
+    elseif (!$h) {Write-Warning 'No HUD function messages in the current segment.'}
 }
 function Invoke-F15Action($Choice) {
     switch ($Choice) {
         'folder' {[void][IO.Directory]::CreateDirectory($folder); Invoke-Item -LiteralPath $folder}
         'check' {
-            Invoke-F15Remote "on -f hu-omap sh -c 'cd /var/opt/hmi/data/rw/carplaymenu || exit 1; for f in cluster hud_car hud_box debug_log hud_v6a hud_v6c hud_e_lower hud_e7_tilt; do echo -n `$f=; if test -f `$f; then cat `$f; else echo unset; fi; echo; done'"
+            Invoke-F15Remote "on -f hu-omap sh -c 'cd /var/opt/hmi/data/rw/carplaymenu || exit 1; for f in cluster hud_f15_profile hud_car hud_box debug_log hud_v6a hud_v6c hud_e_lower hud_e7_tilt; do echo -n `$f=; if test -f `$f; then cat `$f; else echo unset; fi; echo; done'"
         }
         'bmw' {Save-F15Log bmw}
         'carplay' {Save-F15Log carplay}
@@ -78,7 +95,7 @@ $actions=@('exit','bmw','carplay','tiltlog','folder','check','auto','tilt','lowe
 while ($true) {
     Write-Host @'
 
-F15 6WA  /  V6F1                 Use in Park
+F15 MOST / layout tools 6WA only                 Use in Park
 1  Save BMW Navigation    2  Save CarPlay    3  Save tilt test
 4  Open logs              5  Check settings
 6  Upright automatic            7  Rotation (default)
