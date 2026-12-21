@@ -9,7 +9,7 @@ $(cat calibrate.sh)"
   echo 'Reconnect CarPlay and verify the route in Park. Keep the BACKUP folder.'
 }
 run_setup() {
-  printf '%s\n' 'BMW F15 X5 CarPlay Plus  |  Guided setup v1.1.0-beta.4 |  MOST profiles' \
+  printf '%s\n' 'BMW F15 X5 CarPlay Plus  |  Guided setup v1.1.0-beta.5 |  MOST profiles' \
    'Read START-HERE.txt first. Use only on F15 with confirmed cluster type and NBT Evo iDrive 6.' \
    '1  First install or upgrade (starts with a dry run)' '2  Status' '3  Resume missing calibration after installation' '4  Verify offline' '5  Advanced - 6WB windshield only' '0  Exit'
   printf 'Select 0-5: '

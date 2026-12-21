@@ -6,7 +6,7 @@ Apple CarPlay turn-by-turn guidance for the **BMW F15 X5 with NBT Evo, a 6WA ins
 
 The BMW F16 X6 with the same NBT Evo and 6WA setup should also work, but compatibility remains unconfirmed.
 
-**[Try guided setup for Windows and Mac](#install) · v1.1.0-beta.4**
+**[Try guided setup for Windows and Mac](#install) · v1.1.0-beta.5**
 
 Download one ZIP, double-click the launcher for your computer and follow the prompts. The green button above opens the latest stable release. For the beta, use [all releases](https://github.com/sukhk527/F15-X5-CarPlay-Plus/releases).
 
@@ -75,7 +75,7 @@ The reference head unit reported `NBTEvo_ID5_2403_Release-ID5_2403-525-2403A-Bui
 **One ZIP includes both launchers and the prebuilt plugin.** You do not need to install the upstream project first. The guided setup opens a console with numbered choices. You can complete it without copying commands or changing system settings manually.
 
 1. Read the [compatibility table](#supported-software-and-hardware) and [prerequisites](#prerequisites). Confirm your cluster and HUD from the vehicle equipment list. The launcher cannot identify your physical cluster.
-2. Open [Releases](https://github.com/sukhk527/F15-X5-CarPlay-Plus/releases) and find **v1.1.0-beta.4**. Under **Assets**, choose `CarPlayPlus-Setup-v1.1.0-beta.4.zip`. GitHub’s automatic source archives and the older v1.0.0 Windows upgrade kit use different instructions.
+2. Open [Releases](https://github.com/sukhk527/F15-X5-CarPlay-Plus/releases) and find **v1.1.0-beta.5**. Under **Assets**, choose `CarPlayPlus-Setup-v1.1.0-beta.5.zip`. GitHub’s automatic source archives and the older v1.0.0 Windows upgrade kit use different instructions.
 3. Extract the entire ZIP into a new, writable folder on your computer. Open **CarPlayPlus** and read **START-HERE.txt**. Keep all files together and preserve previous backups.
 4. Double-click the launcher for your computer. **Option 4** checks the local files without connecting to the car. Run it first, then reopen the launcher when ready.
 
@@ -84,8 +84,8 @@ The reference head unit reported `NBTEvo_ID5_2403_Release-ID5_2403-525-2403A-Bui
 | Extract | Right-click the ZIP → **Extract All** | Double-click the ZIP in Finder |
 | Launch | **Start-Windows.cmd** | **Start-Mac.command** |
 | First installation | **1** · First install | **1** · First install or upgrade |
-| Existing installation | **2** · Upgrade | **1** · First install or upgrade |
-| Read settings or status | **5** | **2** |
+| Existing installation | Use macOS for upgrades | **1** · First install or upgrade |
+| Read settings or status | **2** | **2** |
 | Resume calibration after a successful install | **3** | **3** |
 
 ### Cluster profiles
@@ -100,8 +100,8 @@ factory HUD has been road tested. 6WB with HUD defaults to both displays.
 Without HUD, 6WB uses cluster guidance. Base uses automatic detection
 without HUD and analog HUD routing with HUD.
 
-For 6WB windshield guidance alone, select Advanced windshield only from
-the main menu (Windows 7 or Mac 5), then confirm 6WB and HUD. Use the same
+For 6WB windshield guidance alone, select the 6WB windshield-only option from
+the main menu (option 5 on either platform), then confirm 6WB and HUD. Use the same
 mode on resume or upgrade. Conflicting saved profiles or manual hud_inst
 overrides stop installation. HUD-only installation means guidance without
 an HMI patch and does not require a windshield display.
@@ -118,8 +118,8 @@ Use the same selection for upgrades and resume. Never force a profile change.
 
 Use 64-bit Windows PowerShell 5.1 and the Windows OpenSSH Client. No WSL or Git is required. If prompted, approve the two downloaded setup scripts only if you trust the package. The launcher applies its PowerShell policy to this session only. Start with **Start-Windows.cmd**. The top-level `F15.ps1` is for diagnostics and layout controls.
 
-- **First install** checks the reference iDrive 6 2403A firmware and original `mm-ipod` file. It stops if it finds an earlier installation. If you are unsure what is installed, first use **5** to inspect the settings.
-- **Upgrade** requires an existing HUD-only MOST installation with compatible profile settings. If a check fails, keep the backups and investigate. Do not delete previous files to force a first install.
+- **First install** checks the reference iDrive 6 2403A firmware and original `mm-ipod` file. It stops if it finds an earlier installation. If you are unsure what is installed, first use **2** to inspect the settings.
+- Windows guided setup is for first installs. If a check fails, keep the backups and investigate. Do not delete previous files to force a first install.
 
 ### macOS
 
@@ -256,7 +256,7 @@ sh capture.sh bmw
 sh capture.sh carplay
 ```
 
-The capture command prints the saved file path. On Windows choose **6 → Advanced tools**, then **1** for BMW or **2** for CarPlay. Use **4** inside Advanced tools to open the log folder. Turn off debug logging after testing. Logs may contain exact locations and destinations. Keep them private.
+The capture command prints the saved file path. On Windows use the separate top-level F15.ps1 diagnostics script with the bmw, carplay or folder action. Turn off debug logging after testing. Logs may contain exact locations and destinations. Keep them private.
 
 ## Update or uninstall
 

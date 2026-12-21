@@ -1,4 +1,4 @@
-BMW F15 X5 CarPlay Plus | Guided setup v1.1.0-beta.4
+BMW F15 X5 CarPlay Plus | Guided setup v1.1.0-beta.5
 F15 X5 | NBT Evo iDrive 6 | MOST
 
 This preview adds guided launchers and a new experimental first-time Windows
@@ -16,8 +16,8 @@ factory HUD has been road tested. 6WB with HUD defaults to both displays.
 Without HUD, 6WB uses cluster guidance. Base uses automatic detection
 without HUD and analog HUD routing with HUD.
 
-For 6WB windshield guidance alone, select Advanced windshield only from
-the main menu (Windows 7 or Mac 5), then confirm 6WB and HUD. Use the same
+For 6WB windshield guidance alone, select the 6WB windshield-only option from
+the main menu (option 5 on either platform), then confirm 6WB and HUD. Use the same
 mode on resume or upgrade. Conflicting saved profiles or manual hud_inst
 overrides stop installation. HUD-only installation means guidance without
 an HMI patch and does not require a windshield display.
@@ -45,20 +45,19 @@ you trust. The RemoteSigned setting applies only to this launch. Managed
 policies still apply. If blocked, stop and check with your administrator.
 No commands, permanent policy changes or administrator console required.
 
-4 verifies files offline. 5 reads current settings.
+4 verifies files offline. 2 reads current settings.
 1 starts a FIRST INSTALL on a clean reference unit only. It checks the HMI
 and original mm-ipod against the tested 2403A hashes and rejects prior files.
-2 upgrades an existing HUD-only MOST install with matching original files,
-matching profile and calibration. Neither path detects physical cluster options.
+Windows guided setup does not upgrade existing installations.
 A partial or different setup needs manual review. Never delete files to
-force acceptance. Both paths save a snapshot in %USERPROFILE%\F15-HUD-Backups
+force acceptance. Windows saves a snapshot in %USERPROFILE%\F15-HUD-Backups
 before staging. The snapshot contains numbered files and a manifest, not
 a complete firmware image. Keep backups private.
 Choose your equipment. Review the dry run. Enter cancels at the
 install prompt. Type YES only to install. After the install the script checks
 the MOST library and fills missing calibration on a first install.
 3 resumes calibration after confirmed install success and library verification.
-6 opens advanced tools. 6WA-only rollback installs V6E9, not factory software.
+5 opens 6WB windshield-only setup.
 
 MAC
 Extract with Archive Utility. Double-click Start-Mac.command in Finder.

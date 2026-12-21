@@ -1,4 +1,4 @@
-# Guided setup v1.1.0-beta.4
+# Guided setup v1.1.0-beta.5
 
 Answer two questions using your vehicle equipment list.
 
@@ -10,8 +10,8 @@ factory HUD has been road tested. 6WB with HUD defaults to both displays.
 Without HUD, 6WB uses cluster guidance. Base uses automatic detection
 without HUD and analog HUD routing with HUD.
 
-For 6WB windshield guidance alone, select Advanced windshield only from
-the main menu (Windows 7 or Mac 5), then confirm 6WB and HUD. Use the same
+For 6WB windshield guidance alone, select the 6WB windshield-only option from
+the main menu (option 5 on either platform), then confirm 6WB and HUD. Use the same
 mode on resume or upgrade. Conflicting saved profiles or manual hud_inst
 overrides stop installation. HUD-only installation means guidance without
 an HMI patch and does not require a windshield display.
@@ -30,7 +30,7 @@ This prerelease adds guided setup for Windows and macOS. The navigation plugin i
 
 Download **CarPlayPlus-Setup-v1.1.0-beta.1.zip** under Assets, extract the entire folder and read START-HERE.txt. Double-click **Start-Windows.cmd** or **Start-Mac.command**. Choose **4** for an offline file check.
 
-- Windows has separate choices for a clean installation and an upgrade. It checks the reference firmware and original files before installation.
+- Windows guided setup supports clean installation and calibration recovery. It checks the reference firmware and original files before installation.
 - Both launchers offer a dry run, confirmation, backups and a way to resume missing calibration after a successful installation.
 - The target is an F15 X5 with 6WA, factory HUD, NBT Evo iDrive 6 2403A, working CarPlay and authorized SSH access over ENET.
 
