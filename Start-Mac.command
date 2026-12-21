@@ -3,13 +3,14 @@ set -eu
 cd "$(dirname "$0")"
 export CPA_SSH_OPTS="-o MACs=+hmac-sha1"
 calibrate() {
-  code=$(cat calibrate.sh)
+  code="profile=$profile
+$(cat calibrate.sh)"
   ssh -T -o HostKeyAlgorithms=+ssh-rsa -o MACs=+hmac-sha1 -o ConnectTimeout=10 root@169.254.199.99 "on -f hu-omap /bin/ksh -c '$code'"
   echo 'Reconnect CarPlay and verify the route in Park. Keep the BACKUP folder.'
 }
 run_setup() {
-  printf '%s\n' 'BMW F15 X5 CarPlay Plus  |  Guided setup v1.1.0-beta.1 |  v1.0.0 plugin' \
-   'Read START-HERE.txt first. Use only on F15 6WA with factory HUD and NBT Evo iDrive 6.' \
+  printf '%s\n' 'BMW F15 X5 CarPlay Plus  |  Guided setup v1.1.0-beta.2 |  MOST profiles' \
+   'Read START-HERE.txt first. Use only on F15 with confirmed cluster type and NBT Evo iDrive 6.' \
    '1  First install or upgrade (starts with a dry run)' '2  Status' '3  Resume missing calibration after installation' '4  Verify offline' '0  Exit'
   printf 'Select 0-4: '
   read -r choice
@@ -20,19 +21,26 @@ run_setup() {
   command -v ssh >/dev/null
   echo 'Verify the SSH fingerprint against your car. Stop if different.'
   if [ "$choice" = 2 ]; then sh carplay-advanced.sh status; return; fi
-  printf 'Park, stable power, ENET, no coding and CarPlay disconnected. Confirm F15 with factory HUD and 6WA by typing 6WA: '
-  read -r profile
-  [ "$profile" = 6WA ] || return 0
+  echo 'Park with stable power. Disconnect CarPlay and end coding.'
+  echo 'Choose by equipment. 6WA is the reference. Other choices are experimental.'
+  echo '1  6WA    2  6WB    3  6WB + HUD    4  Base    5  Base + HUD'
+  echo 'Base requires a compatible MOST navigation display. No symbols guaranteed.'
+  read -r pick
+  case "$pick" in
+    1) profile=6wa ;; 2) profile=6wb ;; 3) profile=6wb_hud ;;
+    4) profile=base ;; 5) profile=base_hud ;; *) return 0 ;;
+  esac
+  echo "Selected $profile"
   if [ "$choice" = 1 ]; then
-    sh carplay-advanced.sh install --hud --cluster most --dry-run
+    sh carplay-advanced.sh install --hud --cluster most --f15-profile "$profile" --dry-run
     printf 'Review above. For a successful iDrive 6 HUD-only MOST plan, type YES to install and fill missing calibration or Enter to quit: '
     read -r answer
     [ "$answer" = YES ] || return 0
-    sh carplay-advanced.sh install --hud --cluster most --yes
+    sh carplay-advanced.sh install --hud --cluster most --f15-profile "$profile" --yes
     calibrate
     return 0
   fi
-  printf 'Only after confirmed installation success, type SET to fill missing 6WA calibration (40 20 140 120): '
+  printf 'Only after confirmed installation success, type SET to fill missing profile settings: '
   read -r answer
   [ "$answer" = SET ] || return 0
   calibrate

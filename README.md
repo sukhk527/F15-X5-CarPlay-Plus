@@ -6,7 +6,7 @@ Apple CarPlay turn-by-turn guidance for the **BMW F15 X5 with NBT Evo, a 6WA ins
 
 The BMW F16 X6 with the same NBT Evo and 6WA setup should also work, but compatibility remains unconfirmed.
 
-**[Try guided setup for Windows and Mac](#install) · v1.1.0-beta.1**
+**[Try guided setup for Windows and Mac](#install) · v1.1.0-beta.2**
 
 Download one ZIP, double-click the launcher for your computer and follow the prompts. The green button above opens the latest stable release. For the beta, use [all releases](https://github.com/sukhk527/F15-X5-CarPlay-Plus/releases).
 
@@ -64,7 +64,7 @@ The reference head unit reported `NBTEvo_ID5_2403_Release-ID5_2403-525-2403A-Bui
 
 ## Prerequisites
 
-- Confirm the car has **6WA** from its equipment list. Check that CarPlay already works and note what BMW Navigation shows in the cluster and windshield HUD.
+- Confirm the cluster and HUD options from its equipment list. Check that CarPlay already works and note what BMW Navigation shows in the cluster and windshield HUD.
 - Use an ENET OBD-to-Ethernet cable and a computer with OpenSSH. Guided setup supports Windows and macOS. Linux users can follow the manual steps. The repository includes prebuilt libraries in `plugin/`.
 - The head unit must already allow authorized root SSH access over ENET at `169.254.199.99`. Have the correct credentials and a trusted SSH fingerprint for **your own** head unit. Do not post either.
 - The optional iDrive settings menu requires A4A apps coding. Directions take effect on the next CarPlay connection.
@@ -74,8 +74,8 @@ The reference head unit reported `NBTEvo_ID5_2403_Release-ID5_2403-525-2403A-Bui
 
 **One ZIP includes both launchers and the prebuilt plugin.** You do not need to install the upstream project first. The guided setup opens a console with numbered choices. You can complete it without copying commands or changing system settings manually.
 
-1. Read the [compatibility table](#supported-software-and-hardware) and [prerequisites](#prerequisites). Confirm **6WA** from the vehicle equipment list. The launcher cannot identify your physical cluster.
-2. Open [Releases](https://github.com/sukhk527/F15-X5-CarPlay-Plus/releases) and find **v1.1.0-beta.1**. Under **Assets**, choose `CarPlayPlus-Setup-v1.1.0-beta.1.zip`. GitHub’s automatic source archives and the older v1.0.0 Windows upgrade kit use different instructions.
+1. Read the [compatibility table](#supported-software-and-hardware) and [prerequisites](#prerequisites). Confirm your cluster and HUD from the vehicle equipment list. The launcher cannot identify your physical cluster.
+2. Open [Releases](https://github.com/sukhk527/F15-X5-CarPlay-Plus/releases) and find **v1.1.0-beta.2**. Under **Assets**, choose `CarPlayPlus-Setup-v1.1.0-beta.2.zip`. GitHub’s automatic source archives and the older v1.0.0 Windows upgrade kit use different instructions.
 3. Extract the entire ZIP into a new, writable folder on your computer. Open **CarPlayPlus** and read **START-HERE.txt**. Keep all files together and preserve previous backups.
 4. Double-click the launcher for your computer. **Option 4** checks the local files without connecting to the car. Run it first, then reopen the launcher when ready.
 
@@ -88,12 +88,30 @@ The reference head unit reported `NBTEvo_ID5_2403_Release-ID5_2403-525-2403A-Bui
 | Read settings or status | **5** | **2** |
 | Resume calibration after a successful install | **3** | **3** |
 
+### Cluster profiles
+
+Choose the installed equipment from your vehicle options. No automatic hardware identification.
+
+1. 6WA — custom V6F1 graphics, box 40 20 140 120. Road tested with factory HUD.
+2. 6WB without HUD — standard digital layout, cluster only.
+3. 6WB with HUD — standard digital layout with windshield copy.
+4. Base without HUD — automatic MOST display detection.
+5. Base with HUD — standard analog HUD routing (upstream setting 6wa).
+
+Options 2–5 are experimental. They use the unchanged upstream MOST renderer
+from commit 19a21c8dced60e4b59941b929ad7ccd2d3f02a71. Custom 6WA graphics,
+motion controls and enhanced logging do not apply. Base has no dedicated
+renderer. A compatible MOST HUDTerminal is required and some cars may show
+nothing. Check native BMW guidance first. A successful install only confirms
+software placement. Stop if the selected profile differs from the dry run.
+Use the same selection for upgrades and resume. Never force a profile change.
+
 ### Windows
 
 Use 64-bit Windows PowerShell 5.1 and the Windows OpenSSH Client. No WSL or Git is required. If prompted, approve the two downloaded setup scripts only if you trust the package. The launcher applies its PowerShell policy to this session only. Start with **Start-Windows.cmd**. The top-level `F15.ps1` is for diagnostics and layout controls.
 
 - **First install** checks the reference iDrive 6 2403A firmware and original `mm-ipod` file. It stops if it finds an earlier installation. If you are unsure what is installed, first use **5** to inspect the settings.
-- **Upgrade** requires an existing HUD-only MOST installation with `hud_car=6wa` and `hud_box=40 20 140 120`. If a check fails, keep the backups and investigate. Do not delete previous files to force a first install.
+- **Upgrade** requires an existing HUD-only MOST installation with compatible profile settings. If a check fails, keep the backups and investigate. Do not delete previous files to force a first install.
 
 ### macOS
 
@@ -101,11 +119,11 @@ Open **Start-Mac.command** in Finder. Terminal opens automatically. If macOS ask
 
 ### Review and confirm
 
-1. Park with stable power, connect ENET, end other coding sessions and disconnect CarPlay. Select the appropriate install option. Type `6WA` only if the vehicle matches.
+1. Park with stable power, connect ENET, end other coding sessions and disconnect CarPlay. Select the appropriate install option. Select your equipment from the numbered list.
 2. Verify the first SSH fingerprint against your own head unit. Stop on a mismatch. Enter the head unit password when prompted. Several prompts are normal.
 3. Review the dry run. It can stage temporary files. Look for **iDrive 6**, **HUD-only**, **MOST**, sufficient space and a successful dry run. Stop on errors, unfamiliar firmware or unexpected HMI changes.
 4. **At the installation prompt, press Enter to cancel or type `YES` to install.** Keep power and ENET connected until setup finishes. Preserve the backup folder shown below.
-5. A first install fills missing 6WA calibration values. If calibration stops, the plugin may already be installed. Confirm installation success before using **3**. This option fills missing values and stops on conflicting values. Review [calibration](#5-check-the-f15-calibration) before changing an existing setup.
+5. A first install fills missing profile calibration values. If calibration stops, the plugin may already be installed. Confirm installation success before using **3**. This option fills missing values and stops on conflicting values. Review [calibration](#5-check-the-f15-calibration) before changing an existing setup.
 
 | Backup location | What to keep |
 | --- | --- |
@@ -120,7 +138,7 @@ If guidance disagrees with the road, follow road signs and the main navigation d
 
 ## Manual installation for macOS and Linux
 
-Skip this section if guided setup succeeded. These commands are an alternative for experienced users and Linux installations.
+**6WA only. For base or 6WB use guided setup and skip manual calibration.** Skip this section if guided setup succeeded. These commands are an alternative for experienced users and Linux installations.
 
 ### 1. Download the fork
 

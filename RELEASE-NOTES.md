@@ -1,3 +1,21 @@
+# Guided setup v1.1.0-beta.2
+
+Choose the installed equipment from your vehicle options. No automatic hardware identification.
+
+1. 6WA — custom V6F1 graphics, box 40 20 140 120. Road tested with factory HUD.
+2. 6WB without HUD — standard digital layout, cluster only.
+3. 6WB with HUD — standard digital layout with windshield copy.
+4. Base without HUD — automatic MOST display detection.
+5. Base with HUD — standard analog HUD routing (upstream setting 6wa).
+
+Options 2–5 are experimental. They use the unchanged upstream MOST renderer
+from commit 19a21c8dced60e4b59941b929ad7ccd2d3f02a71. Custom 6WA graphics,
+motion controls and enhanced logging do not apply. Base has no dedicated
+renderer. A compatible MOST HUDTerminal is required and some cars may show
+nothing. Check native BMW guidance first. A successful install only confirms
+software placement. Stop if the selected profile differs from the dry run.
+Use the same selection for upgrades and resume. Never force a profile change.
+
 # BMW F15 X5 CarPlay Plus · v1.1.0-beta.1
 
 This prerelease adds guided setup for Windows and macOS. The navigation plugin is unchanged from v1.0.0 (V6F1). If it already works in your car, no reinstall is needed.

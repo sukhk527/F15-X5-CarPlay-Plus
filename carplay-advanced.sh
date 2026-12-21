@@ -383,6 +383,7 @@ ASSUME_YES=0
 RESTART=0
 KEEP_CONFIG=0
 CLUSTER_FORCE=
+F15_PROFILE=
 LOG=
 BACKUP=
 LOCKED=0
@@ -539,6 +540,12 @@ parse_args() {
         --yes|-y) ASSUME_YES=1 ;;
         --restart-hmi) RESTART=1 ;;
         --keep-config) KEEP_CONFIG=1 ;;
+        --f15-profile)
+            case "${2:-}" in
+                6wa|6wb|6wb_hud|base|base_hud) F15_PROFILE=$2 ;;
+                *) die 'Choose 6wa, 6wb, 6wb_hud, base or base_hud.' ;;
+            esac
+            shift ;;
         --cluster)
             [ "$#" -ge 2 ] || die '--cluster needs most, kombi or both.'
             case "$2" in most|kombi|both) CLUSTER_FORCE=$2 ;; *) die "--cluster needs most, kombi or both, not '$2'." ;; esac
@@ -647,6 +654,18 @@ if [ "$(uname -s)" != QNX ]; then
     trap 'exit 129' 1
     trap 'exit 130' 2
     trap 'exit 143' 15
+    # The generic MOST build has no F15 text handles or fixed picture box.
+    if [ -n "$F15_PROFILE" ] && [ "$F15_PROFILE" != 6wa ]; then
+        standard=$HERE/F15-PowerShell/Standard/librghook-most.so
+        digest=$($SHA256 < "$standard") || die 'Missing standard MOST renderer'
+        [ "${digest%% *}" = 28a1768f7037b15c349bfcc1b3d8596123936098017a16a82a51818bf16a28b7 ] || die 'Standard renderer checksum failed'
+        mkdir "$WORK/profile" || die 'Cannot prepare renderer'
+        for item in $FILES_FULL $FILES_HUD; do
+            cp "$SRC/$item" "$WORK/profile/$item" || die 'Cannot stage profile files'
+        done
+        cp "$standard" "$WORK/profile/librghook-most.so" || die 'Cannot select renderer'
+        SRC=$WORK/profile
+    fi
     step "Connecting to $SSH_HOST"
     # Reachable at all? A plain TCP connect to its SSH port first, so a missing cable or a sleeping head unit gets a clear answer
     # instead of an SSH timeout. nc: -G is the connect timeout on macOS, -w elsewhere; without nc the SSH login is the probe.
@@ -1182,6 +1201,7 @@ Result: (what the cluster / HUD shows: arrow, distance, street, lanes)"
     fi
     [ "$DRY_RUN" -eq 0 ] || args="$args --dry-run"
     [ "$KEEP_CONFIG" -eq 0 ] || args="$args --keep-config"
+    [ -z "$F15_PROFILE" ] || args="$args --f15-profile $F15_PROFILE"
     [ -z "$CLUSTER_FORCE" ] || args="$args --cluster $CLUSTER_FORCE"
     case "$ACTION" in
         install) if [ "$DRY_RUN" -eq 1 ]; then step 'Checking the installation on the head unit (dry run)'; else step 'Installing on the head unit'; fi ;;
@@ -1810,6 +1830,34 @@ if [ "$ACTION" = install ]; then
         hud:both)  RGHOOK=librghook-both.so ;;
         *)         RGHOOK=librghook-kombi.so ;;
     esac
+    if [ -n "$F15_PROFILE" ]; then
+        [ "$MODE:$KIND:$CLUSTER_KIND" = hud:id6:most ] || die 'F15 profiles require iDrive 6 HUD-only MOST.'
+        case "$F15_PROFILE" in
+            base) f15_car=auto ;;
+            base_hud) f15_car=6wa ;;
+            *) f15_car=$F15_PROFILE ;;
+        esac
+        say "  F15 profile $F15_PROFILE (hud_car=$f15_car)"
+        for file in hud_f15_profile hud_car hud_box cluster; do
+            path=$SETTINGS/$file
+            exists "$path" || continue
+            [ -f "$path" ] && [ ! -L "$path" ] || die "Invalid setting $file"
+            value=$(cat "$path") || die "Cannot read $file"
+            case "$file" in
+                hud_f15_profile) expected=$F15_PROFILE ;;
+                hud_car) expected=$f15_car ;;
+                hud_box) [ "$F15_PROFILE" = 6wa ] || die 'Existing hud_box conflicts with standard rendering'; expected='40 20 140 120' ;;
+                cluster) expected=most ;;
+            esac
+            [ "$value" = "$expected" ] || die "Conflicting $file. Review the existing installation."
+        done
+        if [ "$F15_PROFILE" != 6wa ]; then
+            for file in hud_box_6wa hud_box_2 hud_inst hud_layout hud_text_handles; do
+                if exists "$SETTINGS/$file"; then die "Review existing override $file before installing"; fi
+            done
+            say 'Experimental display profile. Native BMW navigation display capability required.'
+        fi
+    fi
     case "$CLUSTER_KIND" in
         kombi) say "  kombi: CarPlay directions to the KOMBI over SOME/IP from mm-ipod ($RGHOOK; not car-verified with CarPlay yet)." ;;
         both)  say "  both: the KOMBI over SOME/IP and the MOST HUDTerminal ($RGHOOK)." ;;
@@ -2071,6 +2119,13 @@ WRAP
                 kept="$kept $n"
             fi
         done
+    fi
+    if [ -n "$F15_PROFILE" ]; then
+        echo "$F15_PROFILE" > "$BACKUP/staged-settings/hud_f15_profile" || die 'Profile staging failed'
+        echo "$f15_car" > "$BACKUP/staged-settings/hud_car" || die 'Car type staging failed'
+        if [ "$F15_PROFILE" = 6wa ]; then
+            echo "40 20 140 120" > "$BACKUP/staged-settings/hud_box" || die 'Box staging failed'
+        fi
     fi
     chmod 755 "$BACKUP/staged-settings"
     say 'Route-guidance wrapper (mm-ipod + librghook) staged (the turn-by-turn install).'
