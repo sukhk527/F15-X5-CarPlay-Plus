@@ -1,6 +1,6 @@
 #requires -Version 5.1
 # F15 6WA V6F1. Run in Park. No password storage or automatic uploads.
-param([ValidateSet('first','firstplan','resume','verify','dryrun','install','rollback','menu','bmw','carplay','tiltlog','folder','check','auto','tilt','lower','v6c')][string]$Action='menu')
+param([ValidateSet('first','firstplan','resume','verify','dryrun','install','rollback','menu','bmw','carplay','tiltlog','folder','check','auto','tilt','lower','v6c')][string]$Action='menu',[switch]$WindshieldOnly)
 $ErrorActionPreference='Stop'
 $folder=Join-Path $env:USERPROFILE 'F15-HUD-V6F1-Logs'
 $ssh=Join-Path $env:SystemRoot 'System32/OpenSSH/ssh.exe'
@@ -360,13 +360,17 @@ echo PROFILE-OK
 function Invoke-F15Action($Choice) {
     if($Choice -in @('first','firstplan','resume','install','dryrun','rollback')){
         Write-Host 'F15 in Park, stable power, ENET, no coding, CarPlay disconnected.'
-        Write-Host '1  6WA + HUD    2  6WB    3  6WB + HUD    4  Base    5  Base + HUD'
-        Write-Host '6  6WA without HUD    7  6WB with HUD (windshield only)'
-        Write-Host '6WA uses automatic routing. Select by fitted hardware, even if HUD is switched off.'
         Write-Host 'Only 6WA + HUD road tested. Base requires a compatible MOST navigation display.'
-        $pick=Read-Host 'Choose confirmed equipment (Enter cancels)'
-        if($pick -notmatch '^[1-7]$'){return}
-        $script:profile=@('6wa','6wb','6wb_hud','base','base_hud','6wa_nohud','hud_only')[[int]$pick - 1]
+        $equipment=Read-Host 'Which instrument cluster is installed?  1 Base   2 6WA   3 6WB   (Enter cancels)'
+        if($equipment -notmatch '^[123]$'){return}
+        $windshield=Read-Host 'Is a factory windshield HUD installed, even if switched off?  1 Yes   2 No'
+        if($windshield -notmatch '^[12]$'){return}
+        $profiles=@{'1-1'='base_hud';'1-2'='base';'2-1'='6wa';'2-2'='6wa_nohud';'3-1'='6wb_hud';'3-2'='6wb'}
+        $script:profile=$profiles["$equipment-$windshield"]
+        if($WindshieldOnly){
+            if($script:profile -ne '6wb_hud'){throw 'Requires 6WB with factory HUD.'}
+            $script:profile='hud_only'
+        }
         $script:renderer='V6F1/librghook-most.so'
         if($script:profile -notin @('6wa','6wa_nohud')){
             if($Choice -eq 'rollback'){throw 'Prior custom build is 6WA only'}

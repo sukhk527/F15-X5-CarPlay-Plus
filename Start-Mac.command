@@ -9,12 +9,12 @@ $(cat calibrate.sh)"
   echo 'Reconnect CarPlay and verify the route in Park. Keep the BACKUP folder.'
 }
 run_setup() {
-  printf '%s\n' 'BMW F15 X5 CarPlay Plus  |  Guided setup v1.1.0-beta.3 |  MOST profiles' \
+  printf '%s\n' 'BMW F15 X5 CarPlay Plus  |  Guided setup v1.1.0-beta.4 |  MOST profiles' \
    'Read START-HERE.txt first. Use only on F15 with confirmed cluster type and NBT Evo iDrive 6.' \
-   '1  First install or upgrade (starts with a dry run)' '2  Status' '3  Resume missing calibration after installation' '4  Verify offline' '0  Exit'
-  printf 'Select 0-4: '
+   '1  First install or upgrade (starts with a dry run)' '2  Status' '3  Resume missing calibration after installation' '4  Verify offline' '5  Advanced - 6WB windshield only' '0  Exit'
+  printf 'Select 0-5: '
   read -r choice
-  case "$choice" in 1|2|3|4) ;; *) return 0;; esac
+  case "$choice" in 1|2|3|4|5) ;; *) return 0;; esac
   shasum -a 256 -c SHA256SUMS > /dev/null
   echo 'Package verified.'
   [ "$choice" != 4 ] || return 0
@@ -22,16 +22,29 @@ run_setup() {
   echo 'Verify the SSH fingerprint against your car. Stop if different.'
   if [ "$choice" = 2 ]; then sh carplay-advanced.sh status; return; fi
   echo 'Park with stable power. Disconnect CarPlay and end coding.'
-  echo 'Choose by equipment. 6WA is the reference. Other choices are experimental.'
-  echo '1  6WA + HUD    2  6WB    3  6WB + HUD    4  Base    5  Base + HUD'
-        echo '6  6WA without HUD    7  6WB with HUD (windshield only)'
-        echo '6WA uses automatic routing. Select by fitted hardware, even if HUD is switched off.'
-  echo 'Base requires a compatible MOST navigation display. No symbols guaranteed.'
-  read -r pick
-  case "$pick" in
-    1) profile=6wa ;; 2) profile=6wb ;; 3) profile=6wb_hud ;;
-    4) profile=base ;; 5) profile=base_hud ;; 6) profile=6wa_nohud ;; 7) profile=hud_only ;; *) return 0 ;;
+  echo 'Only 6WA + HUD road tested. Base requires a compatible MOST navigation display.'
+  advanced=no
+  if [ "$choice" = 5 ]; then
+    advanced=yes
+    echo '6WB windshield only. No cluster copy. 1 Install or upgrade    3 Resume'
+    read -r choice
+    case "$choice" in 1|3) ;; *) return 0 ;; esac
+  fi
+  echo 'Which instrument cluster is installed?  1 Base   2 6WA   3 6WB   (Enter cancels)'
+  read -r equipment
+  case "$equipment" in 1|2|3) ;; *) return 0 ;; esac
+  echo 'Is a factory windshield HUD installed, even if switched off?  1 Yes   2 No'
+  read -r windshield
+  case "$equipment-$windshield" in
+    1-1) profile=base_hud ;; 1-2) profile=base ;;
+    2-1) profile=6wa ;; 2-2) profile=6wa_nohud ;;
+    3-1) profile=6wb_hud ;; 3-2) profile=6wb ;;
+    *) return 0 ;;
   esac
+  if [ "$advanced" = yes ]; then
+    [ "$profile" = 6wb_hud ] || { echo 'Requires 6WB with factory HUD.'; return 0; }
+    profile=hud_only
+  fi
   echo "Selected $profile"
   if [ "$choice" = 1 ]; then
     sh carplay-advanced.sh install --hud --cluster most --f15-profile "$profile" --dry-run

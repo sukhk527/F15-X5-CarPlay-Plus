@@ -1,4 +1,4 @@
-BMW F15 X5 CarPlay Plus | Guided setup v1.1.0-beta.3
+BMW F15 X5 CarPlay Plus | Guided setup v1.1.0-beta.4
 F15 X5 | NBT Evo iDrive 6 | MOST
 
 This preview adds guided launchers and a new experimental first-time Windows
@@ -6,24 +6,23 @@ path to the published plugin. The setup changes have only been simulated.
 If V6F1 already works, use Verify or Check. No reinstall needed.
 
 BEFORE YOU START
-Choose the installed equipment from your vehicle options. No automatic hardware identification.
+Answer two questions using your vehicle equipment list.
 
-1. 6WA with HUD — custom V6F1 graphics, box 40 20 140 120. Road tested with factory HUD.
-2. 6WB without HUD — standard digital layout, cluster only.
-3. 6WB with HUD — standard digital layout with windshield copy.
-4. Base without HUD — automatic MOST display detection.
-5. Base with HUD — standard analog HUD routing (upstream setting 6wa).
-6. 6WA without HUD — custom V6F1 graphics, same box, untested without HUD.
-7. 6WB with HUD, windshield only — routes to 82/02 only. No cluster copy.
+1. Select your cluster (1 Base, 2 6WA, 3 6WB).
+2. Select factory windshield HUD (1 Yes, 2 No). Choose Yes even if switched off.
 
-Choose by installed hardware. HUD-only installer mode refers to guidance
-without an HMI patch. It does not require a windshield display. Both 6WA
-choices use upstream automatic terminal routing. Option 1 retains the older
-6wa profile identifier. Option 6 records 6wa_nohud on fresh installations.
-For an existing beta.2 6wa install, keep option 1 for upgrades since routing
-is identical. Manual hud_inst overrides block installation.
+6WA uses custom graphics and automatic terminal routing. Only 6WA with
+factory HUD has been road tested. 6WB with HUD defaults to both displays.
+Without HUD, 6WB uses cluster guidance. Base uses automatic detection
+without HUD and analog HUD routing with HUD.
 
-Options 2–5 and 7 are experimental. They use the unchanged upstream MOST renderer
+For 6WB windshield guidance alone, select Advanced windshield only from
+the main menu (Windows 7 or Mac 5), then confirm 6WB and HUD. Use the same
+mode on resume or upgrade. Conflicting saved profiles or manual hud_inst
+overrides stop installation. HUD-only installation means guidance without
+an HMI patch and does not require a windshield display.
+
+Base and 6WB profiles are experimental. They use the unchanged upstream MOST renderer
 from commit 19a21c8dced60e4b59941b929ad7ccd2d3f02a71. Custom 6WA graphics,
 motion controls and enhanced logging do not apply. Base has no dedicated
 renderer. A compatible MOST HUDTerminal is required and some cars may show
