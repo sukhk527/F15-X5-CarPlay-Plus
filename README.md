@@ -6,7 +6,7 @@ Apple CarPlay turn-by-turn guidance for the **BMW F15 X5 with NBT Evo, a 6WA ins
 
 The BMW F16 X6 with the same NBT Evo and 6WA setup should also work, but compatibility remains unconfirmed.
 
-**[Try guided setup for Windows and Mac](#install) · v1.1.0-beta.2**
+**[Try guided setup for Windows and Mac](#install) · v1.1.0-beta.3**
 
 Download one ZIP, double-click the launcher for your computer and follow the prompts. The green button above opens the latest stable release. For the beta, use [all releases](https://github.com/sukhk527/F15-X5-CarPlay-Plus/releases).
 
@@ -75,7 +75,7 @@ The reference head unit reported `NBTEvo_ID5_2403_Release-ID5_2403-525-2403A-Bui
 **One ZIP includes both launchers and the prebuilt plugin.** You do not need to install the upstream project first. The guided setup opens a console with numbered choices. You can complete it without copying commands or changing system settings manually.
 
 1. Read the [compatibility table](#supported-software-and-hardware) and [prerequisites](#prerequisites). Confirm your cluster and HUD from the vehicle equipment list. The launcher cannot identify your physical cluster.
-2. Open [Releases](https://github.com/sukhk527/F15-X5-CarPlay-Plus/releases) and find **v1.1.0-beta.2**. Under **Assets**, choose `CarPlayPlus-Setup-v1.1.0-beta.2.zip`. GitHub’s automatic source archives and the older v1.0.0 Windows upgrade kit use different instructions.
+2. Open [Releases](https://github.com/sukhk527/F15-X5-CarPlay-Plus/releases) and find **v1.1.0-beta.3**. Under **Assets**, choose `CarPlayPlus-Setup-v1.1.0-beta.3.zip`. GitHub’s automatic source archives and the older v1.0.0 Windows upgrade kit use different instructions.
 3. Extract the entire ZIP into a new, writable folder on your computer. Open **CarPlayPlus** and read **START-HERE.txt**. Keep all files together and preserve previous backups.
 4. Double-click the launcher for your computer. **Option 4** checks the local files without connecting to the car. Run it first, then reopen the launcher when ready.
 
@@ -92,13 +92,22 @@ The reference head unit reported `NBTEvo_ID5_2403_Release-ID5_2403-525-2403A-Bui
 
 Choose the installed equipment from your vehicle options. No automatic hardware identification.
 
-1. 6WA — custom V6F1 graphics, box 40 20 140 120. Road tested with factory HUD.
+1. 6WA with HUD — custom V6F1 graphics, box 40 20 140 120. Road tested with factory HUD.
 2. 6WB without HUD — standard digital layout, cluster only.
 3. 6WB with HUD — standard digital layout with windshield copy.
 4. Base without HUD — automatic MOST display detection.
 5. Base with HUD — standard analog HUD routing (upstream setting 6wa).
+6. 6WA without HUD — custom V6F1 graphics, same box, untested without HUD.
+7. 6WB with HUD, windshield only — routes to 82/02 only. No cluster copy.
 
-Options 2–5 are experimental. They use the unchanged upstream MOST renderer
+Choose by installed hardware. HUD-only installer mode refers to guidance
+without an HMI patch. It does not require a windshield display. Both 6WA
+choices use upstream automatic terminal routing. Option 1 retains the older
+6wa profile identifier. Option 6 records 6wa_nohud on fresh installations.
+For an existing beta.2 6wa install, keep option 1 for upgrades since routing
+is identical. Manual hud_inst overrides block installation.
+
+Options 2–5 and 7 are experimental. They use the unchanged upstream MOST renderer
 from commit 19a21c8dced60e4b59941b929ad7ccd2d3f02a71. Custom 6WA graphics,
 motion controls and enhanced logging do not apply. Base has no dedicated
 renderer. A compatible MOST HUDTerminal is required and some cars may show

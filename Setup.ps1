@@ -2,7 +2,7 @@
 $ErrorActionPreference='Stop'
 $engine=Join-Path $PSScriptRoot 'F15-PowerShell/F15.ps1'
 Write-Host @'
-BMW F15 X5 CarPlay Plus   |   Guided setup v1.1.0-beta.2
+BMW F15 X5 CarPlay Plus   |   Guided setup v1.1.0-beta.3
 6WA or experimental 6WB/base, iDrive 6 2403A only. Read START-HERE.txt first.
 First installation on Windows is experimental.
 

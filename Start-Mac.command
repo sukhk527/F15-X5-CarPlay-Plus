@@ -9,7 +9,7 @@ $(cat calibrate.sh)"
   echo 'Reconnect CarPlay and verify the route in Park. Keep the BACKUP folder.'
 }
 run_setup() {
-  printf '%s\n' 'BMW F15 X5 CarPlay Plus  |  Guided setup v1.1.0-beta.2 |  MOST profiles' \
+  printf '%s\n' 'BMW F15 X5 CarPlay Plus  |  Guided setup v1.1.0-beta.3 |  MOST profiles' \
    'Read START-HERE.txt first. Use only on F15 with confirmed cluster type and NBT Evo iDrive 6.' \
    '1  First install or upgrade (starts with a dry run)' '2  Status' '3  Resume missing calibration after installation' '4  Verify offline' '0  Exit'
   printf 'Select 0-4: '
@@ -23,12 +23,14 @@ run_setup() {
   if [ "$choice" = 2 ]; then sh carplay-advanced.sh status; return; fi
   echo 'Park with stable power. Disconnect CarPlay and end coding.'
   echo 'Choose by equipment. 6WA is the reference. Other choices are experimental.'
-  echo '1  6WA    2  6WB    3  6WB + HUD    4  Base    5  Base + HUD'
+  echo '1  6WA + HUD    2  6WB    3  6WB + HUD    4  Base    5  Base + HUD'
+        echo '6  6WA without HUD    7  6WB with HUD (windshield only)'
+        echo '6WA uses automatic routing. Select by fitted hardware, even if HUD is switched off.'
   echo 'Base requires a compatible MOST navigation display. No symbols guaranteed.'
   read -r pick
   case "$pick" in
     1) profile=6wa ;; 2) profile=6wb ;; 3) profile=6wb_hud ;;
-    4) profile=base ;; 5) profile=base_hud ;; *) return 0 ;;
+    4) profile=base ;; 5) profile=base_hud ;; 6) profile=6wa_nohud ;; 7) profile=hud_only ;; *) return 0 ;;
   esac
   echo "Selected $profile"
   if [ "$choice" = 1 ]; then

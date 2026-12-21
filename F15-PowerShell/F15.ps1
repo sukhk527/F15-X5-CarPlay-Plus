@@ -43,7 +43,7 @@ $expectedHmi='6e2267a592e8b6b8b7c66a70e1f0d4eedced798ddc90866793d82c89a85a3878'
 $expectedMm='d3f7c8973feff37d512ba92baf42d40ce8a2626fe38fdf17e7da10db320bb36f'
 $payload=@(
     @{Path='Standard/librghook-most.so';Hash='28a1768f7037b15c349bfcc1b3d8596123936098017a16a82a51818bf16a28b7'}
-    @{Path='carplay-advanced.sh';Hash='bf61201512519a12ab27dce1f4357dcb95f13a3de7a00018887383e9cb21ebf1'}
+    @{Path='carplay-advanced.sh';Hash='66ea533768741dedfe4f66d0928f6578a34785f8897001bb5cb32f9a9950c57a'}
     @{Path='V6F1/CarPlayMenu-hud.xml';Hash='6f693a3d369bca613d91f33407d01ed88832e00153184754142fdcac61d6c84e'}
     @{Path='V6F1/CarPlayMenu.manifest';Hash='b9d9efc471b7ccd81043dc34a0a27d83e2a9493727f2f849f5a30dfb4833e4f0'}
     @{Path='V6F1/CarPlayMenu_ALL_Images.zip';Hash='b5dd88877cfa1d7858c02537d835fb6f804285d731bee17c739df407dcaa89fd'}
@@ -205,7 +205,7 @@ function Install-F15([string]$Version,[bool]$Apply) {
     $upload=Join-Path $dir 'bundle.tmp'
     $copy=Join-Path $dir 'readback.tmp'
     $parts=@($payload | Where-Object { $_.Path -like "$Version/*" -or $_.Path -eq 'carplay-advanced.sh' })
-    if ($script:profile -ne '6wa'){
+    if ($script:profile -notin @('6wa','6wa_nohud')){
         $parts=@($parts | Where-Object {$_.Path -notlike '*/librghook-most.so'}) + @($payload | Where-Object {$_.Path -eq $script:renderer})
     }
     if ($parts.Count -ne 14){throw 'Wrong HUD payload count'}
@@ -331,8 +331,8 @@ cd /var/opt/hmi/data/rw/carplaymenu
 [ "$(cat cluster)" = most ] && [ "$(cat hud_guidance)" = 1 ] && [ -f ../Plugins/CarPlayMenu/hud_only ] || exit 61
 case "$profile" in
   base) car=auto ;;
-  base_hud) car=6wa ;;
-  6wa|6wb|6wb_hud) car=$profile ;;
+  6wa_nohud|base_hud) car=6wa ;;
+  6wa|6wb|6wb_hud|hud_only) car=$profile ;;
   *) exit 62 ;;
 esac
 for f in hud_f15_profile hud_car hud_box; do
@@ -342,11 +342,11 @@ done
 [ "$(cat hud_f15_profile)" = "$profile" ] || exit 63
 if [ -f hud_car ]; then [ "$(cat hud_car)" = "$car" ] || exit 63; fi
 if [ -f hud_box ]; then
-  [ "$profile" = 6wa ] && [ "$(cat hud_box)" = "40 20 140 120" ] || exit 64
+  { [ "$profile" = 6wa ] || [ "$profile" = 6wa_nohud ]; } && [ "$(cat hud_box)" = "40 20 140 120" ] || exit 64
 fi
 set -C
 if [ ! -f hud_car ]; then echo "$car" > hud_car; fi
-if [ "$profile" = 6wa ]; then
+if { [ "$profile" = 6wa ] || [ "$profile" = 6wa_nohud ]; }; then
   if [ ! -f hud_box ]; then echo 40 20 140 120 > hud_box; fi
   [ "$(cat hud_box)" = "40 20 140 120" ] || exit 65
 fi
@@ -360,13 +360,15 @@ echo PROFILE-OK
 function Invoke-F15Action($Choice) {
     if($Choice -in @('first','firstplan','resume','install','dryrun','rollback')){
         Write-Host 'F15 in Park, stable power, ENET, no coding, CarPlay disconnected.'
-        Write-Host '1  6WA    2  6WB    3  6WB + HUD    4  Base    5  Base + HUD'
+        Write-Host '1  6WA + HUD    2  6WB    3  6WB + HUD    4  Base    5  Base + HUD'
+        Write-Host '6  6WA without HUD    7  6WB with HUD (windshield only)'
+        Write-Host '6WA uses automatic routing. Select by fitted hardware, even if HUD is switched off.'
         Write-Host 'Only 6WA + HUD road tested. Base requires a compatible MOST navigation display.'
         $pick=Read-Host 'Choose confirmed equipment (Enter cancels)'
-        if($pick -notmatch '^[1-5]$'){return}
-        $script:profile=@('6wa','6wb','6wb_hud','base','base_hud')[[int]$pick - 1]
+        if($pick -notmatch '^[1-7]$'){return}
+        $script:profile=@('6wa','6wb','6wb_hud','base','base_hud','6wa_nohud','hud_only')[[int]$pick - 1]
         $script:renderer='V6F1/librghook-most.so'
-        if($script:profile -ne '6wa'){
+        if($script:profile -notin @('6wa','6wa_nohud')){
             if($Choice -eq 'rollback'){throw 'Prior custom build is 6WA only'}
             $script:renderer='Standard/librghook-most.so'
         }

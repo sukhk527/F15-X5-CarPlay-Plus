@@ -542,8 +542,8 @@ parse_args() {
         --keep-config) KEEP_CONFIG=1 ;;
         --f15-profile)
             case "${2:-}" in
-                6wa|6wb|6wb_hud|base|base_hud) F15_PROFILE=$2 ;;
-                *) die 'Choose 6wa, 6wb, 6wb_hud, base or base_hud.' ;;
+                6wa|6wa_nohud|6wb|6wb_hud|hud_only|base|base_hud) F15_PROFILE=$2 ;;
+                *) die 'Choose 6wa, 6wa_nohud, 6wb, 6wb_hud, hud_only, base or base_hud.' ;;
             esac
             shift ;;
         --cluster)
@@ -655,7 +655,7 @@ if [ "$(uname -s)" != QNX ]; then
     trap 'exit 130' 2
     trap 'exit 143' 15
     # The generic MOST build has no F15 text handles or fixed picture box.
-    if [ -n "$F15_PROFILE" ] && [ "$F15_PROFILE" != 6wa ]; then
+    if [ -n "$F15_PROFILE" ] && [ "$F15_PROFILE" != 6wa ] && [ "$F15_PROFILE" != 6wa_nohud ]; then
         standard=$HERE/F15-PowerShell/Standard/librghook-most.so
         digest=$($SHA256 < "$standard") || die 'Missing standard MOST renderer'
         [ "${digest%% *}" = 28a1768f7037b15c349bfcc1b3d8596123936098017a16a82a51818bf16a28b7 ] || die 'Standard renderer checksum failed'
@@ -1834,9 +1834,10 @@ if [ "$ACTION" = install ]; then
         [ "$MODE:$KIND:$CLUSTER_KIND" = hud:id6:most ] || die 'F15 profiles require iDrive 6 HUD-only MOST.'
         case "$F15_PROFILE" in
             base) f15_car=auto ;;
-            base_hud) f15_car=6wa ;;
+            6wa_nohud|base_hud) f15_car=6wa ;;
             *) f15_car=$F15_PROFILE ;;
         esac
+        if exists "$SETTINGS/hud_inst"; then die "Manual hud_inst overrides HUD routing. Review before installing."; fi
         say "  F15 profile $F15_PROFILE (hud_car=$f15_car)"
         for file in hud_f15_profile hud_car hud_box cluster; do
             path=$SETTINGS/$file
@@ -1846,12 +1847,12 @@ if [ "$ACTION" = install ]; then
             case "$file" in
                 hud_f15_profile) expected=$F15_PROFILE ;;
                 hud_car) expected=$f15_car ;;
-                hud_box) [ "$F15_PROFILE" = 6wa ] || die 'Existing hud_box conflicts with standard rendering'; expected='40 20 140 120' ;;
+                hud_box) case "$F15_PROFILE" in 6wa|6wa_nohud) ;; *) die "Existing hud_box conflicts with standard rendering" ;; esac; expected='40 20 140 120' ;;
                 cluster) expected=most ;;
             esac
             [ "$value" = "$expected" ] || die "Conflicting $file. Review the existing installation."
         done
-        if [ "$F15_PROFILE" != 6wa ]; then
+        if [ "$F15_PROFILE" != 6wa ] && [ "$F15_PROFILE" != 6wa_nohud ]; then
             for file in hud_box_6wa hud_box_2 hud_inst hud_layout hud_text_handles; do
                 if exists "$SETTINGS/$file"; then die "Review existing override $file before installing"; fi
             done
@@ -2123,7 +2124,7 @@ WRAP
     if [ -n "$F15_PROFILE" ]; then
         echo "$F15_PROFILE" > "$BACKUP/staged-settings/hud_f15_profile" || die 'Profile staging failed'
         echo "$f15_car" > "$BACKUP/staged-settings/hud_car" || die 'Car type staging failed'
-        if [ "$F15_PROFILE" = 6wa ]; then
+        if [ "$F15_PROFILE" = 6wa ] || [ "$F15_PROFILE" = 6wa_nohud ]; then
             echo "40 20 140 120" > "$BACKUP/staged-settings/hud_box" || die 'Box staging failed'
         fi
     fi
