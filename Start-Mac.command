@@ -9,9 +9,21 @@ $(cat calibrate.sh)"
   echo 'Reconnect CarPlay and verify the route in Park. Keep the BACKUP folder.'
 }
 run_setup() {
-  printf '%s\n' 'BMW F15 X5 CarPlay Plus  |  Guided setup v1.1.0-beta.5 |  MOST profiles' \
-   'Read START-HERE.txt first. Use only on F15 with confirmed cluster type and NBT Evo iDrive 6.' \
-   '1  First install or upgrade (starts with a dry run)' '2  Status' '3  Resume missing calibration after installation' '4  Verify offline' '5  Advanced - 6WB windshield only' '0  Exit'
+  cat <<'MENU'
+BMW F15 X5 CarPlay Plus   |   Guided setup v1.1.0-beta.6
+Read START-HERE.txt first. Confirm F15, NBT Evo iDrive 6 and cluster type.
+Only 6WA with factory HUD has been road-tested.
+
+  1   Install or upgrade    Review a dry run before installing
+  2   Status                Check the current head unit installation
+  3   Resume calibration    Fill missing settings after a successful install
+  4   Verify offline        Check package files without connecting to the car
+  5   6WB windshield only   Show guidance on the HUD alone
+  0   Exit                  Close setup without making changes
+
+After the dry run, press Enter to cancel or type YES to install.
+You may be prompted for SSH several times.
+MENU
   printf 'Select 0-5: '
   read -r choice
   case "$choice" in 1|2|3|4|5) ;; *) return 0;; esac

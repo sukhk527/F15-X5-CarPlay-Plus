@@ -1,4 +1,4 @@
-BMW F15 X5 CarPlay Plus | Guided setup v1.1.0-beta.5
+BMW F15 X5 CarPlay Plus | Guided setup v1.1.0-beta.6
 F15 X5 | NBT Evo iDrive 6 | MOST
 
 This preview adds guided launchers and a new experimental first-time Windows

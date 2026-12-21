@@ -1,4 +1,4 @@
-# Guided setup v1.1.0-beta.5
+# Guided setup v1.1.0-beta.6
 
 Answer two questions using your vehicle equipment list.
 
