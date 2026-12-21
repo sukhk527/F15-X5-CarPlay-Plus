@@ -6,7 +6,11 @@ Apple CarPlay turn-by-turn guidance for the **BMW F15 X5 with NBT Evo, a 6WA ins
 
 The BMW F16 X6 with the same NBT Evo and 6WA setup should also work, but compatibility remains unconfirmed.
 
-**v1.0.0 · First public release.** The wider countdown bar was road-tested on the F15 X5. **6WB and base clusters are untested.** [Volunteer to test](#feedback-and-testers) before trying a different cluster.
+**[Try guided setup for Windows and Mac](#install) · v1.1.0-beta.1**
+
+Download one ZIP, double-click the launcher for your computer and follow the prompts. The green button above opens the latest stable release. For the beta, use [all releases](https://github.com/sukhk527/F15-X5-CarPlay-Plus/releases).
+
+> **Already running v1.0.0?** Keep it installed. This beta changes the installation process and uses the same road-tested navigation plugin (V6F1). Both launchers have been tested in simulation. First-time Windows installation still needs testing on a clean head unit.
 
 [What it does](#what-it-does) · [Compatibility](#supported-software-and-hardware) · [Prerequisites](#prerequisites) · [Install](#install) · [Troubleshooting](#troubleshooting) · [Removal](#update-or-uninstall) · [Development](#build-and-test)
 
@@ -61,14 +65,62 @@ The reference head unit reported `NBTEvo_ID5_2403_Release-ID5_2403-525-2403A-Bui
 ## Prerequisites
 
 - Confirm the car has **6WA** from its equipment list. Check that CarPlay already works and note what BMW Navigation shows in the cluster and windshield HUD.
-- Use an ENET OBD-to-Ethernet cable and a Mac or Linux computer with OpenSSH. Git is optional. The repository includes prebuilt libraries in `plugin/`.
+- Use an ENET OBD-to-Ethernet cable and a computer with OpenSSH. Guided setup supports Windows and macOS. Linux users can follow the manual steps. The repository includes prebuilt libraries in `plugin/`.
 - The head unit must already allow authorized root SSH access over ENET at `169.254.199.99`. Have the correct credentials and a trusted SSH fingerprint for **your own** head unit. Do not post either.
 - The optional iDrive settings menu requires A4A apps coding. Directions take effect on the next CarPlay connection.
 - Park, keep the ignition and head unit on, maintain stable power and disconnect CarPlay before installing. Close other coding and diagnostic sessions. Keep the cable connected until the installer finishes.
 
 ## Install
 
-**Use one copy of the project.** This fork includes the installer from nbtevo-carplay-advanced. There is no need to install upstream first. If upgrading, keep your previous package and its entire `BACKUP/` directory. A fresh installation on another vehicle still needs validation.
+**One ZIP includes both launchers and the prebuilt plugin.** You do not need to install the upstream project first. The guided setup opens a console with numbered choices. You can complete it without copying commands or changing system settings manually.
+
+1. Read the [compatibility table](#supported-software-and-hardware) and [prerequisites](#prerequisites). Confirm **6WA** from the vehicle equipment list. The launcher cannot identify your physical cluster.
+2. Open [Releases](https://github.com/sukhk527/F15-X5-CarPlay-Plus/releases) and find **v1.1.0-beta.1**. Under **Assets**, choose `CarPlayPlus-Setup-v1.1.0-beta.1.zip`. GitHub’s automatic source archives and the older v1.0.0 Windows upgrade kit use different instructions.
+3. Extract the entire ZIP into a new, writable folder on your computer. Open **CarPlayPlus** and read **START-HERE.txt**. Keep all files together and preserve previous backups.
+4. Double-click the launcher for your computer. **Option 4** checks the local files without connecting to the car. Run it first, then reopen the launcher when ready.
+
+| | Windows 10 or 11 | macOS |
+| --- | --- | --- |
+| Extract | Right-click the ZIP → **Extract All** | Double-click the ZIP in Finder |
+| Launch | **Start-Windows.cmd** | **Start-Mac.command** |
+| First installation | **1** · First install | **1** · First install or upgrade |
+| Existing installation | **2** · Upgrade | **1** · First install or upgrade |
+| Read settings or status | **5** | **2** |
+| Resume calibration after a successful install | **3** | **3** |
+
+### Windows
+
+Use 64-bit Windows PowerShell 5.1 and the Windows OpenSSH Client. No WSL or Git is required. If prompted, approve the two downloaded setup scripts only if you trust the package. The launcher applies its PowerShell policy to this session only. Start with **Start-Windows.cmd**. The top-level `F15.ps1` is for diagnostics and layout controls.
+
+- **First install** checks the reference iDrive 6 2403A firmware and original `mm-ipod` file. It stops if it finds an earlier installation. If you are unsure what is installed, first use **5** to inspect the settings.
+- **Upgrade** requires an existing HUD-only MOST installation with `hud_car=6wa` and `hud_box=40 20 140 120`. If a check fails, keep the backups and investigate. Do not delete previous files to force a first install.
+
+### macOS
+
+Open **Start-Mac.command** in Finder. Terminal opens automatically. If macOS asks for approval, verify the source before using the normal macOS approval controls. Leave Gatekeeper enabled. The Mac launcher uses the original installer’s broader firmware checks. Compare the reported build with the [reference vehicle](#supported-software-and-hardware) before proceeding.
+
+### Review and confirm
+
+1. Park with stable power, connect ENET, end other coding sessions and disconnect CarPlay. Select the appropriate install option. Type `6WA` only if the vehicle matches.
+2. Verify the first SSH fingerprint against your own head unit. Stop on a mismatch. Enter the head unit password when prompted. Several prompts are normal.
+3. Review the dry run. It can stage temporary files. Look for **iDrive 6**, **HUD-only**, **MOST**, sufficient space and a successful dry run. Stop on errors, unfamiliar firmware or unexpected HMI changes.
+4. **At the installation prompt, press Enter to cancel or type `YES` to install.** Keep power and ENET connected until setup finishes. Preserve the backup folder shown below.
+5. A first install fills missing 6WA calibration values. If calibration stops, the plugin may already be installed. Confirm installation success before using **3**. This option fills missing values and stops on conflicting values. Review [calibration](#5-check-the-f15-calibration) before changing an existing setup.
+
+| Backup location | What to keep |
+| --- | --- |
+| Windows | The entire `%USERPROFILE%\F15-HUD-Backups` folder, including the manifest, numbered files and logs |
+| macOS | The entire `BACKUP` directory inside the extracted project |
+
+### Check guidance while parked
+
+Reconnect CarPlay, start an Apple Maps route and compare the turn and distance with your phone. Check the cluster and windshield HUD separately. Cancel the route and confirm the display clears. Restart iDrive while parked for the optional **Media/Radio → CarPlay Advanced Settings** menu on cars with BMW Apps (A4A).
+
+If guidance disagrees with the road, follow road signs and the main navigation display. Have a passenger observe any moving tests.
+
+## Manual installation for macOS and Linux
+
+Skip this section if guided setup succeeded. These commands are an alternative for experienced users and Linux installations.
 
 ### 1. Download the fork
 
@@ -156,24 +208,12 @@ If `hud_v6a` is 1, a legacy override is active. Review the earlier configuration
 
 Start a route in Apple Maps. Compare the maneuver and distance with the phone. Check the cluster and HUD individually, then cancel the route and confirm the guidance clears. On an A4A-equipped car, look under **Media/Radio → CarPlay Advanced Settings** after restart. During moving tests, have a passenger observe. Follow road signs and the main navigation display if the guidance disagrees.
 
-### Windows PowerShell
-
-The root `F15.ps1` in the source tree handles logging and layout changes. **It is not the Windows installer.** The separate v1.0.0 PowerShell kit is for an existing, matching 6WA MOST installation on the reference firmware. It checks firmware and original file hashes. Never bypass a mismatch. For a first installation use the macOS/Linux procedure above.
-
-If you have the separate kit, extract it and open PowerShell in `F15-PowerShell`. Review the script before unblocking it. Use Windows OpenSSH and run each command separately, stopping on errors.
-
-```powershell
-Unblock-File .\F15.ps1
-.\F15.ps1 verify
-.\F15.ps1 check
-.\F15.ps1 dryrun
-```
-Only after the checks pass, run `.\F15.ps1 install` and confirm the build identifier shown by the installer. The installer and diagnostic logs retain their internal build identifiers. Reconnect CarPlay and repeat the parked checks. The kit's `.\F15.ps1 rollback` reinstalls the previous development build. It does not restore factory software.
-
 ## Troubleshooting
 
 | Symptom | What to check |
 | --- | --- |
+| Launcher will not open | Extract all files to a local folder. Check OS approval prompts and Windows OpenSSH Client availability. Respect managed device restrictions. |
+| Calibration stopped | Keep CarPlay disconnected. Check the installation log and review existing values before using option 3. |
 | SSH times out | Check ignition, ENET adapter address, cable and authorized SSH access. |
 | Directions are missing | Confirm the installation completed, reconnect CarPlay, start active guidance and check `sh carplay-advanced.sh status`. |
 | Settings menu is missing | Check A4A coding and restart the head unit while parked. |
@@ -190,11 +230,13 @@ sh capture.sh bmw
 sh capture.sh carplay
 ```
 
-The capture command prints the saved file path. On Windows use `.\F15.ps1 bmw` or `.\F15.ps1 carplay`, then `.\F15.ps1 folder`. Turn off debug logging after testing. Logs may contain exact locations and destinations. Keep them private.
+The capture command prints the saved file path. On Windows choose **6 → Advanced tools**, then **1** for BMW or **2** for CarPlay. Use **4** inside Advanced tools to open the log folder. Turn off debug logging after testing. Logs may contain exact locations and destinations. Keep them private.
 
 ## Update or uninstall
 
 For an update, extract the new release into a separate folder, retain the previous backups and repeat verification, dry run and installation. Recheck saved settings after reconnecting.
+
+**Windows rollback reinstalls the previous V6E9 plugin.** It does not restore factory files. For removal use macOS or Linux with the project folder and your backups.
 
 To remove the plugin, choose **one** of the following while parked with stable power and CarPlay disconnected.
 
