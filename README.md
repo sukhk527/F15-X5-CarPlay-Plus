@@ -6,13 +6,17 @@ Apple CarPlay turn-by-turn guidance for the **BMW F15 X5 with NBT Evo, a 6WA ins
 
 The BMW F16 X6 with the same NBT Evo and 6WA setup should also work, but compatibility remains unconfirmed.
 
-**[Try guided setup for Windows and Mac](#install) · v1.1.0-beta.6**
+**[Download guided setup for Windows and macOS](https://github.com/sukhk527/F15-X5-CarPlay-Plus/releases/download/v1.1.0-beta.6/CarPlayPlus-Setup-v1.1.0-beta.6.zip)** · v1.1.0-beta.6 prerelease · [Installation instructions](#install)
 
-Download one ZIP, double-click the launcher for your computer and follow the prompts. The green button above opens the latest stable release. For the beta, use [all releases](https://github.com/sukhk527/F15-X5-CarPlay-Plus/releases).
+## Preview the installers
 
-> **Already running v1.0.0?** Keep it installed. This beta changes the installation process and uses the same road-tested navigation plugin (V6F1). Both launchers have been tested in simulation. First-time Windows installation still needs testing on a clean head unit.
+![Windows and macOS guided setup menus](docs/setup/Menus-beta6.png)
 
-[What it does](#what-it-does) · [Compatibility](#supported-software-and-hardware) · [Prerequisites](#prerequisites) · [Install](#install) · [Troubleshooting](#troubleshooting) · [Removal](#update-or-uninstall) · [Development](#build-and-test)
+[Download the interactive walkthrough](https://github.com/sukhk527/F15-X5-CarPlay-Plus/releases/download/v1.1.0-beta.6/Menus-beta6.html) and open it in a browser. The demo runs offline and simulates the checks. It cannot read your car or install software. The same walkthrough is in `docs/setup/Menus-beta6.html` in the ZIP.
+
+Try **1 → 2 → 1** for an F15 with a 6WA cluster and factory HUD. The first choice starts setup, the second selects the cluster, and the third confirms the windshield HUD.
+
+> **Already running v1.0.0 on 6WA?** No reinstall is needed. The 6WA graphics are unchanged. Both launchers have been tested in simulation. Only 6WA with factory HUD has been road-tested. Windows first installation needs validation on a clean head unit.
 
 ## What it does
 
@@ -56,15 +60,16 @@ These are simulations. Download [preview.html](preview.html) and open the saved 
 | Configuration | Status |
 | --- | --- |
 | F15 X5, 6WA, factory HUD, NBT Evo iDrive 6 | Road-tested with the wider countdown bar. |
-| F15 X5, 6WB | Untested. Seeking volunteers. |
-| F15 X5, base cluster | Untested. Seeking volunteers. |
+| F15 X5, 6WA without HUD | Same graphics with automatic routing. Untested. |
+| F15 X5, 6WB with or without HUD | Untested. Seeking volunteers. |
+| F15 X5, base cluster with or without HUD | Untested. Seeking volunteers. |
 | F16 X6, 6WA | Additional target. Vehicle confirmation pending. |
 
 The reference head unit reported `NBTEvo_ID5_2403_Release-ID5_2403-525-2403A-Build-1` and iDrive 6. A matching model year alone does not establish compatibility. This guide covers the **HUD-only MOST** path. It does not activate CarPlay or enable SSH.
 
 ## Prerequisites
 
-- Confirm the cluster and HUD options from its equipment list. Check that CarPlay already works and note what BMW Navigation shows in the cluster and windshield HUD.
+- Confirm the cluster and HUD options from the vehicle equipment list. Check that CarPlay already works and note what BMW Navigation shows in the cluster and windshield HUD.
 - Use an ENET OBD-to-Ethernet cable and a computer with OpenSSH. Guided setup supports Windows and macOS. Linux users can follow the manual steps. The repository includes prebuilt libraries in `plugin/`.
 - The head unit must already allow authorized root SSH access over ENET at `169.254.199.99`. Have the correct credentials and a trusted SSH fingerprint for **your own** head unit. Do not post either.
 - The optional iDrive settings menu requires A4A apps coding. Directions take effect on the next CarPlay connection.
@@ -260,9 +265,9 @@ The capture command prints the saved file path. On Windows use the separate top-
 
 ## Update or uninstall
 
-For an update, extract the new release into a separate folder, retain the previous backups and repeat verification, dry run and installation. Recheck saved settings after reconnecting.
+For an update on macOS, extract the new release into a separate folder, retain the previous backups and repeat verification, dry run and installation. Recheck saved settings after reconnecting.
 
-**Windows rollback reinstalls the previous V6E9 plugin.** It does not restore factory files. For removal use macOS or Linux with the project folder and your backups.
+Windows guided setup supports first installs and calibration recovery only. For removal use macOS or Linux with the project folder and your backups.
 
 To remove the plugin, choose **one** of the following while parked with stable power and CarPlay disconnected.
 
