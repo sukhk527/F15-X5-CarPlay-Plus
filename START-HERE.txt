@@ -1,0 +1,65 @@
+BMW F15 X5 CarPlay Plus | Guided setup v1.1.0-beta.1
+Plugin v1.0.0 (V6F1) | F15 X5, factory HUD, 6WA and iDrive 6
+
+This preview adds guided launchers and a new experimental first-time Windows
+path to the published plugin. The setup changes have only been simulated.
+If V6F1 already works, use Verify or Check. No reinstall needed.
+
+BEFORE YOU START
+Confirm 6WA from the vehicle equipment list. Exclude 6WB, base clusters and
+other vehicles. You need working CarPlay, authorized root SSH access at
+169.254.199.99 and an ENET cable. This kit does not activate those features.
+Read the included README.md for risks, prerequisites and recovery.
+Keep the whole extracted folder in a writable local location. Do not run
+from within the ZIP. Keep past installations and backups separately.
+
+WINDOWS 10/11
+Use 64-bit Windows PowerShell 5.1 and Windows OpenSSH Client. No WSL or Git.
+Extract All into a local folder and double-click Start-Windows.cmd.
+If Windows marks the scripts as downloaded, the launcher checks both files
+and asks permission to unblock just those two scripts. Only approve a kit
+you trust. The RemoteSigned setting applies only to this launch. Managed
+policies still apply. If blocked, stop and check with your administrator.
+No commands, permanent policy changes or administrator console required.
+
+4 verifies files offline. 5 reads current settings.
+1 starts a FIRST INSTALL on a clean reference unit only. It checks the HMI
+and original mm-ipod against the tested 2403A hashes and rejects prior files.
+2 upgrades an existing HUD-only MOST install with matching original files,
+6WA and box 40 20 140 120. Neither path detects physical cluster options.
+A partial or different setup needs manual review. Never delete files to
+force acceptance. Both paths save a snapshot in %USERPROFILE%\F15-HUD-Backups
+before staging. The snapshot contains numbered files and a manifest, not
+a complete firmware image. Keep backups private.
+Type 6WA to confirm the car. Review the dry run. Enter cancels at the
+install prompt. Type YES only to install. After the install the script checks
+the MOST library and fills missing calibration on a first install.
+3 resumes calibration after confirmed install success and library verification.
+6 opens advanced tools. Rollback installs V6E9, not factory software.
+
+MAC
+Extract with Archive Utility. Double-click Start-Mac.command in Finder.
+If macOS asks, review the download and use the normal macOS approval
+dialog or System Settings > Privacy & Security > Open Anyway only if you
+trust the source. Do not disable Gatekeeper. If unavailable, stop.
+Use 4 to verify offline, 2 for status and 1 to install or upgrade.
+The Mac path uses the repository's broader firmware checks. This preview
+targets the same iDrive 6 2403A setup. Stop on unexpected firmware or plan.
+Confirm 6WA. Review the dry run. Type YES to install and automatically fill
+missing calibration. Option 3 can resume calibration after success.
+Preserve the BACKUP folder in CarPlayPlus.
+
+BOTH
+Park, maintain stable power, finish coding, disconnect CarPlay and connect
+ENET. Verify the first SSH fingerprint against your own head unit. Stop if
+different. Password prompts can repeat. Dry runs may stage temporary files.
+Stop on failed checks, unexpected patches or unknown settings. Keep power
+and ENET connected through completion. Calibration fills missing hud_car=6wa
+and hud_box=40 20 140 120 only. Conflicts stop the step. Review README
+section 5 for existing overrides. Calibration failure can leave an installed
+plugin. Review logs and settings before trying again.
+Reconnect CarPlay only after verification. Test Apple Maps in Park and cancel
+guidance to check clearing. Restart iDrive for the optional BMW Apps menu.
+Follow road signs and the main navigation display if guidance differs.
+For factory removal use the included Mac/Linux procedure under Update or
+uninstall in README.md. Windows does not have a native factory restore here.

@@ -1,3 +1,15 @@
+# BMW F15 X5 CarPlay Plus · v1.1.0-beta.1
+
+This prerelease adds guided setup for Windows and macOS. The navigation plugin is unchanged from v1.0.0 (V6F1). If it already works in your car, no reinstall is needed.
+
+Download **CarPlayPlus-Setup-v1.1.0-beta.1.zip** under Assets, extract the entire folder and read START-HERE.txt. Double-click **Start-Windows.cmd** or **Start-Mac.command**. Choose **4** for an offline file check.
+
+- Windows has separate choices for a clean installation and an upgrade. It checks the reference firmware and original files before installation.
+- Both launchers offer a dry run, confirmation, backups and a way to resume missing calibration after a successful installation.
+- The target is an F15 X5 with 6WA, factory HUD, NBT Evo iDrive 6 2403A, working CarPlay and authorized SSH access over ENET.
+
+**Testing limits** — The launcher workflows have been simulated. First-time Windows installation on a clean head unit is experimental. F16 X6 compatibility remains unconfirmed. The 6WB and base clusters are untested. Factory removal requires the macOS or Linux procedure.
+
 # BMW F15 X5 CarPlay Plus • v1.0.0
 
 First public release for NBT Evo and the 6WA cluster. Includes adaptive maneuver and lane graphics, junctions, an enlarged countdown bar and experimental GPS marker tilt. The internal build ID is V6F1. If you already installed beta 2, you do not need to reinstall.

@@ -1,0 +1,403 @@
+#requires -Version 5.1
+# F15 6WA V6F1. Run in Park. No password storage or automatic uploads.
+param([ValidateSet('first','firstplan','resume','verify','dryrun','install','rollback','menu','bmw','carplay','tiltlog','folder','check','auto','tilt','lower','v6c')][string]$Action='menu')
+$ErrorActionPreference='Stop'
+$folder=Join-Path $env:USERPROFILE 'F15-HUD-V6F1-Logs'
+$ssh=Join-Path $env:SystemRoot 'System32/OpenSSH/ssh.exe'
+
+function Invoke-F15Remote([string]$Command,[string]$Destination,[string]$SendFile) {
+    if (!(Test-Path -LiteralPath $ssh)) {throw 'Install OpenSSH Client via Windows Optional features and use 64-bit PowerShell.'}
+    Write-Host 'Compare first SSH fingerprint to your own verified head unit key. Stop if different.'
+    $p=New-Object System.Diagnostics.Process
+    $p.StartInfo.FileName=$ssh
+    $p.StartInfo.Arguments='-T -o ConnectTimeout=8 -o StrictHostKeyChecking=ask -o HostKeyAlgorithms=ssh-rsa -o MACs=+hmac-sha1 root@169.254.199.99 "' + $Command.Replace('"','\"') + '"'
+    $p.StartInfo.UseShellExecute=$false
+    $p.StartInfo.RedirectStandardOutput=$true
+    $p.StartInfo.RedirectStandardInput=[bool]$SendFile
+    $stream=$null
+    try {
+        if ($Destination) {$stream=[IO.File]::Open($Destination,'CreateNew','Write','None')}
+        [void]$p.Start()
+        if ($SendFile) {
+            $infile=[IO.File]::OpenRead($SendFile)
+            try {$infile.CopyTo($p.StandardInput.BaseStream)}
+            finally {$infile.Dispose();$p.StandardInput.Close()}
+        }
+        if ($stream) {$p.StandardOutput.BaseStream.CopyTo($stream)}
+        else {$result=$p.StandardOutput.ReadToEnd()}
+        $p.WaitForExit()
+        if ($p.ExitCode -ne 0) {throw "SSH failed ($($p.ExitCode)). Check ENET and the message above. Incomplete captures retain .partial."}
+        if (!$Destination) {return $result}
+    } finally {
+        if ($stream) {$stream.Dispose()}
+        $p.Dispose()
+    }
+}
+# Guided setup candidate. First install and upgrade use distinct checks. Windows has no
+# ControlMaster. Each phase uses an independent OpenSSH console login.
+$settings='/var/opt/hmi/data/rw/carplaymenu'
+$plugin='/var/opt/hmi/data/rw/Plugins/CarPlayMenu'
+$originals='/var/opt/carplay-advanced-backups/originals'
+$archive=Join-Path $env:USERPROFILE 'F15-HUD-Backups'
+$expectedHmi='6e2267a592e8b6b8b7c66a70e1f0d4eedced798ddc90866793d82c89a85a3878'
+$expectedMm='d3f7c8973feff37d512ba92baf42d40ce8a2626fe38fdf17e7da10db320bb36f'
+$payload=@(
+    @{Path='carplay-advanced.sh';Hash='802f986f96896118a71b828d29b0a3f4382e00686dc6375387435463fa1649e3'}
+    @{Path='V6F1/CarPlayMenu-hud.xml';Hash='6f693a3d369bca613d91f33407d01ed88832e00153184754142fdcac61d6c84e'}
+    @{Path='V6F1/CarPlayMenu.manifest';Hash='b9d9efc471b7ccd81043dc34a0a27d83e2a9493727f2f849f5a30dfb4833e4f0'}
+    @{Path='V6F1/CarPlayMenu_ALL_Images.zip';Hash='b5dd88877cfa1d7858c02537d835fb6f804285d731bee17c739df407dcaa89fd'}
+    @{Path='V6F1/CarPlayMenu_ALL_Texts.zip';Hash='06e81019fcf30ccab1ca2782d4fcf12807259c473872183a52cb626c9f165f79'}
+    @{Path='V6F1/boot.sh';Hash='10eea42fad86167d9feff34361ddb0cc92f78f87f1799670f71ddba48f8336f0'}
+    @{Path='V6F1/libCarPlayMenu-hud.so';Hash='5806c586208026ec3c3ce490f7062956ffde60b2d0a729b25ef7adf0d38af9be'}
+    @{Path='V6F1/libcpprobe.so';Hash='82c426676b5f7ea949214905f756dc8615bb3638ba0e89e6b4ba94d2646f581f'}
+    @{Path='V6F1/libcpreboot.so';Hash='e850c18e81fd982800a4400f0482a43ef3d4b512752e1e46241c37b5e4d93dbe'}
+    @{Path='V6F1/librghook-both.so';Hash='5bfbdbb55bafe161e2adde73a779a0fb643e8377f17144e29c4a84770fed2b07'}
+    @{Path='V6F1/librghook-kombi.so';Hash='f2c425ab6ef9f8fe0d482c9843a8fb18f339ff3dd34e7262c9425fb7eff93fca'}
+    @{Path='V6F1/librghook-most.so';Hash='f55adbd82d44a508f1b06866ffae80927afbbbb5cc6bab7440e6bd590c1280f2'}
+    @{Path='V6F1/librghook.so';Hash='1815b074a305973b66ffbcfafb04392653325daa9f782b1257e9579c0058159f'}
+    @{Path='V6F1/restart.sh';Hash='ae4865b801eb3cdfae74c5a9d947bd8f4a8fa7dda2800bc267f16c275f5b6d5a'}
+    @{Path='V6E9/CarPlayMenu-hud.xml';Hash='6f693a3d369bca613d91f33407d01ed88832e00153184754142fdcac61d6c84e'}
+    @{Path='V6E9/CarPlayMenu.manifest';Hash='b9d9efc471b7ccd81043dc34a0a27d83e2a9493727f2f849f5a30dfb4833e4f0'}
+    @{Path='V6E9/CarPlayMenu_ALL_Images.zip';Hash='b5dd88877cfa1d7858c02537d835fb6f804285d731bee17c739df407dcaa89fd'}
+    @{Path='V6E9/CarPlayMenu_ALL_Texts.zip';Hash='06e81019fcf30ccab1ca2782d4fcf12807259c473872183a52cb626c9f165f79'}
+    @{Path='V6E9/boot.sh';Hash='10eea42fad86167d9feff34361ddb0cc92f78f87f1799670f71ddba48f8336f0'}
+    @{Path='V6E9/libCarPlayMenu-hud.so';Hash='5806c586208026ec3c3ce490f7062956ffde60b2d0a729b25ef7adf0d38af9be'}
+    @{Path='V6E9/libcpprobe.so';Hash='82c426676b5f7ea949214905f756dc8615bb3638ba0e89e6b4ba94d2646f581f'}
+    @{Path='V6E9/libcpreboot.so';Hash='e850c18e81fd982800a4400f0482a43ef3d4b512752e1e46241c37b5e4d93dbe'}
+    @{Path='V6E9/librghook-both.so';Hash='5bfbdbb55bafe161e2adde73a779a0fb643e8377f17144e29c4a84770fed2b07'}
+    @{Path='V6E9/librghook-kombi.so';Hash='f2c425ab6ef9f8fe0d482c9843a8fb18f339ff3dd34e7262c9425fb7eff93fca'}
+    @{Path='V6E9/librghook-most.so';Hash='17d20ef922fb4fef727d5fa71abd6021de9a1e7a19fa2601f0e08c81fff24aea'}
+    @{Path='V6E9/librghook.so';Hash='1815b074a305973b66ffbcfafb04392653325daa9f782b1257e9579c0058159f'}
+    @{Path='V6E9/restart.sh';Hash='ae4865b801eb3cdfae74c5a9d947bd8f4a8fa7dda2800bc267f16c275f5b6d5a'}
+)
+function Get-F15Digest($Path) { (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash }
+function Test-F15Files {
+    foreach ($item in $payload) {
+        if ((Get-F15Digest (Join-Path $PSScriptRoot $item.Path)) -ne $item.Hash) {throw "Invalid file $($item.Path)"}
+    }
+    Write-Host "Verified $($payload.Count) local files for V6F1 and V6E9."
+}
+function Invoke-F15Node([string]$Code,[string]$OutFile,[string]$SendFile) {
+    if ($Code.Contains("'")) {throw 'Invalid shell quoting'}
+    Invoke-F15Remote "on -f hu-omap /bin/ksh -c '$Code'" $OutFile $SendFile
+}
+# Parse sized records without decoding file bytes. Never use host paths as
+# local filenames. The manifest maps the numbered files to their origins.
+function Read-F15Snapshot($Dir) {
+    $raw=Join-Path $Dir 'snapshot.partial'
+    $file=[IO.File]::OpenRead($raw)
+    $index=@{}
+    $buf=New-Object byte[] 65536
+    try {
+        while ($true) {
+            $line=''
+            do {
+                $c=$file.ReadByte()
+                if ($c -lt 0 -or $line.Length -gt 1024){throw 'Truncated snapshot header'}
+                if ($c -ne 10) {$line += [char]$c}
+            } while ($c -ne 10)
+            if ($line -eq 'F15-END') {break}
+            if ($line -notmatch '^F15 +([0-9]+) +(/[a-zA-Z0-9_./+ -]+)$') {throw "Unexpected snapshot header $line"}
+            $remain=[long]$Matches[1]
+            $name=$Matches[2]
+            if ($remain -gt 200MB -or $index.ContainsKey($name)){throw 'Invalid snapshot record'}
+            $leaf=('{0:D4}.bin' -f $index.Count)
+            $dest=Join-Path $Dir $leaf
+            $stream=[IO.File]::Open($dest,'CreateNew','Write')
+            try {
+                while ($remain -gt 0) {
+                    $n=$file.Read($buf,0,[int][Math]::Min([long]65536,$remain))
+                    if (!$n){throw 'Short snapshot transfer'}
+                    $stream.Write($buf,0,$n)
+                    $remain-=$n
+                }
+            } finally {$stream.Dispose()}
+            $index[$name]=$dest
+            "$leaf $(Get-F15Digest $dest) $name" | Add-Content -LiteralPath (Join-Path $Dir 'manifest.txt') -Encoding UTF8
+        }
+        if ($file.Position -ne $file.Length){throw 'Unexpected trailing data'}
+    } finally {$file.Dispose()}
+    [IO.File]::Delete($raw)
+    return $index
+}
+function Backup-F15($Dir) {
+    if($Action -in @('first','firstplan','resume')){
+        $stock='/opt/conn/bin/carplay/mm-ipod'
+        $pre=@'
+set -e
+emit() { size=$(wc -c < "$1") || exit 21; echo F15 $size "$1"; cat "$1" || exit 22; }
+h=/opt/hmi/bin/zipped/HmiMain3D
+if [ ! -f "$h" ]; then h=/opt/hmi/bin/HmiMain3D; fi
+emit "$h"
+emit /bin/start_screen.sh
+'@
+        if($Action -eq 'resume'){
+            $pre+=[char]10+@'
+emit /var/opt/carplay-advanced-backups/originals/mm-ipod
+emit /var/opt/hmi/data/rw/Plugins/CarPlayMenu/librghook.so
+'@
+        }else{
+            $pre+=[char]10+@'
+for f in /var/opt/hmi/data/rw/Plugins/CarPlayMenu /var/opt/hmi/data/rw/carplaymenu /var/opt/carplay-advanced-backups/originals /fs/sda1/opt/hmi/data/ID5/Plugins/CarPlayMenu /fs/sda1/opt/hmi/data/ID5/carplaymenu
+do
+ if [ -e "$f" ] || [ -L "$f" ]; then echo "Prior installation detected. Use Upgrade or review backups." >&2; exit 41; fi
+done
+[ -f /opt/conn/bin/carplay/mm-ipod ] && [ ! -L /opt/conn/bin/carplay/mm-ipod ] || exit 42
+emit /opt/conn/bin/carplay/mm-ipod
+'@
+        }
+        $pre+=[char]10+'echo F15-END'
+        Invoke-F15Node ($pre -replace '\r','') (Join-Path $Dir 'snapshot.partial')
+        $idx=Read-F15Snapshot $Dir
+        $h='/opt/hmi/bin/zipped/HmiMain3D'
+        if(!$idx[$h]){$h='/opt/hmi/bin/HmiMain3D'}
+        if((Get-F15Digest $idx[$h]) -ne $expectedHmi){throw 'Unsupported HMI. First install requires the reference iDrive 6 2403A firmware.'}
+        [IO.File]::Delete($idx[$h])
+        $boot=$idx['/bin/start_screen.sh']
+        if(!(Get-Item -LiteralPath $boot).Length){throw 'Missing boot script'}
+        if($Action -eq 'resume'){
+            $stock="$originals/mm-ipod"
+            if((Get-F15Digest $idx["$plugin/librghook.so"]) -ne (Get-F15Digest (Join-Path $PSScriptRoot 'V6F1/librghook-most.so'))){throw 'Installed library mismatch'}
+        }elseif([IO.File]::ReadAllText($boot) -match 'CarPlayMenu|CPM_BOOT'){throw 'Existing hook found. Stop and review.'}
+        if((Get-F15Digest $idx[$stock]) -ne $expectedMm){throw 'Unrecognized original mm-ipod. Stopping.'}
+        Write-Host "Verified firmware and snapshot in $Dir"
+        return
+    }
+    Write-Host "Reading firmware identity and saving local snapshot in $Dir"
+    $code=@'
+set -e
+emit() { size=$(wc -c < "$1") || exit 21; echo F15 $size "$1"; cat "$1" || exit 22; }
+walk() { for f in "$1"/*; do if [ -d "$f" ] && [ ! -L "$f" ]; then walk "$f"; elif [ -f "$f" ]; then emit "$f"; fi; done; }
+h=/opt/hmi/bin/zipped/HmiMain3D
+if [ ! -f "$h" ]; then h=/opt/hmi/bin/HmiMain3D; fi
+emit "$h"
+emit /bin/start_screen.sh
+walk /var/opt/hmi/data/rw/Plugins/CarPlayMenu
+walk /var/opt/hmi/data/rw/carplaymenu
+walk /var/opt/carplay-advanced-backups/originals
+echo F15-END
+'@
+    Invoke-F15Node ($code -replace '\r','') (Join-Path $Dir 'snapshot.partial')
+    $idx=Read-F15Snapshot $Dir
+    $h='/opt/hmi/bin/zipped/HmiMain3D'
+    if (!$idx[$h]){$h='/opt/hmi/bin/HmiMain3D'}
+    foreach ($path in @($h,'/bin/start_screen.sh',"$settings/bin/mm-ipod","$originals/mm-ipod","$plugin/hud_only","$plugin/librghook.so","$settings/cluster","$settings/hud_car","$settings/hud_box")){
+        if (!$idx[$path] -or !(Get-Item -LiteralPath $idx[$path]).Length){throw "Missing backup or required file $path"}
+    }
+    if ((Get-F15Digest $idx[$h]) -ne $expectedHmi){throw 'Unexpected head unit firmware. Stop.'}
+    [IO.File]::Delete($idx[$h])
+    foreach ($path in @("$settings/bin/mm-ipod","$originals/mm-ipod")){
+        if ((Get-F15Digest $idx[$path]) -ne $expectedMm){throw "Unexpected mm-ipod at $path"}
+    }
+    if ([IO.File]::ReadAllText($idx["$settings/cluster"]).Trim() -ne 'most' -or
+        [IO.File]::ReadAllText($idx["$settings/hud_car"]).Trim() -ne '6wa' -or
+        [IO.File]::ReadAllText($idx["$settings/hud_box"]).Trim() -notmatch '^40\s+20\s+140\s+120$'){throw 'Expected MOST, 6WA and box 40 20 140 120'}
+    Write-Host 'Verified F15 iDrive 6 firmware, original mm-ipod, HUD-only MOST and 6WA settings.'
+}
+function Install-F15([string]$Version,[bool]$Apply) {
+    Test-F15Files
+    if (!(Test-Path -LiteralPath $ssh)){throw 'Windows OpenSSH Client is required.'}
+    $id=[guid]::NewGuid().ToString('N').Substring(0,12)
+    $dir=Join-Path $archive ("{0}-{1}-{2}" -f (Get-Date -Format yyyyMMdd-HHmmss),$Version,$id)
+    [void][IO.Directory]::CreateDirectory($dir)
+    Backup-F15 $dir
+    $stage="/fs/sda1/opt/f15-$id"
+    $upload=Join-Path $dir 'bundle.tmp'
+    $copy=Join-Path $dir 'readback.tmp'
+    $parts=@($payload | Where-Object { $_.Path -like "$Version/*" -or $_.Path -eq 'carplay-advanced.sh' })
+    if ($parts.Count -ne 14){throw 'Wrong HUD payload count'}
+    $pack=[IO.File]::Open($upload,'CreateNew','Write')
+    $spec=@()
+    $hash=[Security.Cryptography.SHA256]::Create()
+    try {
+        foreach ($part in $parts) {
+            $bytes=[IO.File]::ReadAllBytes((Join-Path $PSScriptRoot $part.Path))
+            if ([BitConverter]::ToString($hash.ComputeHash($bytes)).Replace('-','') -ne $part.Hash){throw 'File changed during packaging'}
+            $leaf=Split-Path -Leaf $part.Path
+            if ($leaf -ne 'carplay-advanced.sh') {$leaf="CarPlayMenu/$leaf"}
+            $blocks=[Math]::Floor($bytes.Length/4096)
+            $tail=$bytes.Length%4096
+            $start=$pack.Position/4096
+            $spec+="$leaf $start $blocks $tail"
+            $pack.Write($bytes,0,$bytes.Length)
+            if ($tail){$pad=New-Object byte[] (4096-$tail);$pack.Write($pad,0,$pad.Length)}
+        }
+    } finally {$pack.Dispose();$hash.Dispose()}
+    # Split a regular file rather than relying on full block reads from SSH.
+    $split=@'
+set -e
+umask 077
+mkdir STAGE
+cd STAGE
+mkdir CarPlayMenu
+cat > bundle
+unpack() {
+  dd if=bundle bs=4096 skip=$2 count=$3 > "$1" 2>/dev/null
+  if [ "$4" -gt 0 ]; then
+    dd if=bundle bs=4096 skip=$(($2+$3)) count=1 2>/dev/null | dd bs=1 count=$4 >> "$1" 2>/dev/null
+  fi
+  cat "$1"
+}
+'@
+    $split=$split.Replace('STAGE',$stage) + [char]10 + (($spec | ForEach-Object {"unpack $_"}) -join [char]10) + [char]10 + 'rm bundle'
+    Write-Host "Staging $Version in $stage and comparing every byte."
+    Invoke-F15Node ($split -replace '\r','') $copy $upload
+    $read=[IO.File]::OpenRead($copy)
+    try {
+        foreach ($part in $parts) {
+            $path=Join-Path $PSScriptRoot $part.Path
+            $length=(Get-Item -LiteralPath $path).Length
+            $chunk=New-Object byte[] $length
+            $offset=0
+            while ($offset -lt $length){
+                $n=$read.Read($chunk,$offset,($length-$offset))
+                if (!$n){throw 'Incomplete upload readback'}
+                $offset+=$n
+            }
+            $sha=[Security.Cryptography.SHA256]::Create()
+            try {
+                if ([BitConverter]::ToString($sha.ComputeHash($chunk)).Replace('-','') -ne $part.Hash){throw "Transfer mismatch $path"}
+            } finally {$sha.Dispose()}
+        }
+        if ($read.Position -ne $read.Length){throw 'Unexpected upload data'}
+    } finally {$read.Dispose()}
+    [IO.File]::Delete($upload)
+    [IO.File]::Delete($copy)
+    $run="/bin/sh $stage/carplay-advanced.sh install --payload $stage/CarPlayMenu --kind id6 --mode hud --cluster most"
+    $cleanup="rm -rf $stage"
+    $dry=Join-Path $dir 'dry-run.log'
+    $finish='exit $rc'
+    if (!$Apply){$finish="$cleanup; "+$finish}
+    Write-Host 'Running the original on-unit dry run.'
+    Invoke-F15Node ($run+' --dry-run </dev/null 2>&1; rc=$?; '+$finish) $dry
+    $plan=[IO.File]::ReadAllText($dry)
+    Write-Host $plan
+    if (!$plan.Contains('DRY RUN: all checks passed.') -or !$plan.Contains('librghook-most.so')){throw 'Dry run did not confirm MOST and success'}
+    if (!$Apply){return}
+    if ((Read-Host "Park, stable power, CarPlay disconnected, no xDrive coding in progress. Type YES to install $Version") -ine 'YES') {
+        Write-Host 'Cancelled. Cleaning up staged files.'
+        Invoke-F15Node $cleanup
+        return
+    }
+    $report=Join-Path $dir 'install.log'
+    Write-Host "Installing $Version. Keep power and ENET connected. Report at $report"
+    Invoke-F15Node ($run+' </dev/null 2>&1; rc=$?; '+$cleanup+'; exit $rc') $report
+    $result=[IO.File]::ReadAllText($report)
+    Write-Host $result
+    if (!$result.Contains('SUCCESS: install completed. Previous files:')){throw 'Installation unconfirmed. Inspect install.log before retrying.'}
+    Write-Host 'Installer reported success. Reading installed library and cluster setting.'
+    $actual=Join-Path $dir 'installed.so'
+    Invoke-F15Node ('cd '+$settings+' && [ "$(cat cluster)" = most ] && cat '+$plugin+'/librghook.so') $actual
+    $wanted=($parts | Where-Object {$_.Path -like '*/librghook-most.so'}).Hash
+    if ((Get-F15Digest $actual) -ne $wanted){throw 'Installed library differs. Do not drive using this guidance.'}
+    if($Action -eq 'first'){Set-FirstCalibration}
+    Write-Host "Verified $Version on disk. Reconnect CarPlay and check guidance while parked."
+}
+
+function Save-F15Log($Label) {
+    [void][IO.Directory]::CreateDirectory($folder)
+    $base=Join-Path $folder ("{0}-{1}-{2}" -f $Label,(Get-Date -Format yyyyMMdd-HHmmss),([guid]::NewGuid().ToString('N').Substring(0,8)))
+    Invoke-F15Remote "on -f hu-omap cat /var/iap/rghook.log.prev 2>/dev/null || :; echo; echo '--- CURRENT ---'; on -f hu-omap cat /var/iap/rghook.log" "$base.partial"
+    [IO.File]::Move("$base.partial","$base.log")
+    Write-Host "Saved $base.log"
+    $current=$false
+    $n=$h=$r=$l=$j=$s=$g=0
+    $last=''
+    foreach ($line in [IO.File]::ReadLines("$base.log")) {
+        if ($line -eq '--- CURRENT ---') {$current=$true; continue}
+        if (!$current -or $line -notmatch '^V6(E9|F1) ') {continue}
+        $n++
+        if ($line -match 'HUD .*fkt') {$h++}
+        if ($line -match 'RG 0x520') {$r++}
+        if ($line -match 'V6(E9|F1) lanes [1-9]') {$l++}
+        if ($line -match 'junction 1 ') {$j++}
+        if ($line.Contains('D3 swap ')) {$s++}
+        if ($line.Contains('D3 NMEA ')) {$g++}
+        if ($line -match '^V6(E9|F1) .*?lost=\d+') {$last=$Matches[0]}
+    }
+    Write-Host "Current V6E9/F1 lines $n | HUD $h | route $r | swaps $s"
+    Write-Host "Lane records $l | junction records $j | NMEA $g"
+    Write-Host $last
+    if (!$n -or !$h) {Write-Warning 'No current V6E9/F1 HUD traffic. Check debug logging and CarPlay.'}
+}
+function Set-FirstCalibration {
+    Write-Host 'Installation complete. Checking calibration. If interrupted, use Resume.'
+    $cmd=@'
+set -e
+cd /var/opt/hmi/data/rw/carplaymenu
+[ "$(cat cluster)" = most ] && [ "$(cat hud_guidance)" = 1 ] && [ -f ../Plugins/CarPlayMenu/hud_only ] || exit 61
+for f in hud_car hud_box; do
+  [ ! -L "$f" ] || exit 62
+  if [ -e "$f" ]; then
+    [ -f "$f" ] || exit 62
+    case "$f" in
+      hud_car) [ "$(cat "$f")" = 6wa ] || exit 63 ;;
+      hud_box) [ "$(cat "$f")" = "40 20 140 120" ] || exit 64 ;;
+    esac
+  fi
+done
+set -C
+if [ ! -f hud_car ]; then echo 6wa > hud_car; fi
+if [ ! -f hud_box ]; then echo 40 20 140 120 > hud_box; fi
+[ "$(cat hud_car)" = 6wa ] && [ "$(cat hud_box)" = "40 20 140 120" ] || exit 65
+echo CALIBRATED-6WA
+'@
+    $reply=Invoke-F15Node ($cmd -replace '\r','')
+    if($reply.Trim() -ne 'CALIBRATED-6WA'){throw 'Check calibration before reconnecting.'}
+    Write-Host 'Verified MOST / 6WA / 40 20 140 120. Reconnect and check in Park.'
+}
+function Invoke-F15Action($Choice) {
+    switch ($Choice) {
+        'firstplan' {Install-F15 V6F1 $false}
+        'first' {Install-F15 V6F1 $true}
+        'resume' {
+            Test-F15Files
+            $dir=Join-Path $archive ([guid]::NewGuid().ToString())
+            [void][IO.Directory]::CreateDirectory($dir)
+            Backup-F15 $dir
+            if((Read-Host 'Type RESUME to fill missing 6WA calibration only') -ceq 'RESUME'){Set-FirstCalibration}
+        }
+        'verify' {Test-F15Files}
+        'dryrun' {Install-F15 V6F1 $false}
+        'install' {Install-F15 V6F1 $true}
+        'rollback' {Install-F15 V6E9 $true}
+        'folder' {[void][IO.Directory]::CreateDirectory($folder); Invoke-Item -LiteralPath $folder}
+        'check' {
+            Invoke-F15Remote "on -f hu-omap sh -c 'cd /var/opt/hmi/data/rw/carplaymenu || exit 1; for f in cluster hud_car hud_box debug_log hud_v6a hud_v6c hud_e_lower hud_e7_tilt; do echo -n `$f=; if test -f `$f; then cat `$f; else echo unset; fi; echo; done'"
+        }
+        'bmw' {Save-F15Log bmw}
+        'carplay' {Save-F15Log carplay}
+        'tiltlog' {Save-F15Log tilt}
+        default {
+            $bits=@{auto='000';tilt='001';lower='010';v6c='110'}[$Choice]
+            if (!$bits) {throw 'Invalid layout'}
+            if ((Read-Host "In Park, type $Choice to change HUD flags or Enter to cancel") -ne $Choice) {return}
+            $cmd="on -f hu-omap sh -c 'cd /var/opt/hmi/data/rw/carplaymenu && echo $($bits[0]) > hud_v6c && echo $($bits[1]) > hud_e_lower && echo $($bits[2]) > hud_e7_tilt && cat hud_v6c hud_e_lower hud_e7_tilt'"
+            $reply=Invoke-F15Remote $cmd
+            if (($reply -replace '\s','') -ne $bits) {throw 'Layout unverified. Check settings before driving.'}
+            Write-Host "Verified $Choice. Reconnect CarPlay in Park."
+        }
+    }
+}
+if($Action -in @('first','firstplan','resume','install')){
+    if((Read-Host 'Confirm F15 X5, factory HUD, 6WA cluster, Park, stable power, ENET, no coding and CarPlay disconnected. Type 6WA') -cne '6WA'){return}
+}
+if ($Action -ne 'menu') {Invoke-F15Action $Action; return}
+$actions=@('exit','bmw','carplay','tiltlog','folder','check','auto','tilt','lower','v6c','verify','dryrun','install','rollback')
+while ($true) {
+    Write-Host @'
+
+F15 6WA  /  V6F1                 Use in Park
+1  Save BMW Navigation    2  Save CarPlay    3  Save tilt test
+4  Open logs              5  Check settings
+6  Upright automatic            7  Rotation (default)
+8  Lower distance         9  V6C geometry    0  Exit
+10 Verify package         11 Dry run
+12 Install V6F1           13 Reinstall V6E9
+'@
+    $key=Read-Host 'Choose'
+    if (!$key -or $key -eq '0') {break}
+    if ($key -match '^([1-9]|1[0-3])$') {
+        try {Invoke-F15Action $actions[[int]$key]} catch {Write-Warning $_.Exception.Message}
+    }
+}
