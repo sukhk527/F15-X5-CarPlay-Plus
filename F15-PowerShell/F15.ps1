@@ -42,13 +42,13 @@ $archive=Join-Path $env:USERPROFILE 'F15-HUD-Backups'
 $expectedHmi='6e2267a592e8b6b8b7c66a70e1f0d4eedced798ddc90866793d82c89a85a3878'
 $expectedMm='d3f7c8973feff37d512ba92baf42d40ce8a2626fe38fdf17e7da10db320bb36f'
 $payload=@(
-    @{Path='Standard/librghook-most.so';Hash='28a1768f7037b15c349bfcc1b3d8596123936098017a16a82a51818bf16a28b7'}
-    @{Path='carplay-advanced.sh';Hash='66ea533768741dedfe4f66d0928f6578a34785f8897001bb5cb32f9a9950c57a'}
+    @{Path='Standard/librghook-most.so';Hash='1b82ad7dae0e27bf347c5755db5c368dade5d0ad62f3857a7b14e6b5dcdb7b49'}
+    @{Path='carplay-advanced.sh';Hash='e12c369d45956c45e1416ed722340ccd26278a0d1a7701d6de309325e6b25658'}
     @{Path='V6F1/CarPlayMenu-hud.xml';Hash='6f693a3d369bca613d91f33407d01ed88832e00153184754142fdcac61d6c84e'}
     @{Path='V6F1/CarPlayMenu.manifest';Hash='b9d9efc471b7ccd81043dc34a0a27d83e2a9493727f2f849f5a30dfb4833e4f0'}
     @{Path='V6F1/CarPlayMenu_ALL_Images.zip';Hash='b5dd88877cfa1d7858c02537d835fb6f804285d731bee17c739df407dcaa89fd'}
     @{Path='V6F1/CarPlayMenu_ALL_Texts.zip';Hash='06e81019fcf30ccab1ca2782d4fcf12807259c473872183a52cb626c9f165f79'}
-    @{Path='V6F1/boot.sh';Hash='10eea42fad86167d9feff34361ddb0cc92f78f87f1799670f71ddba48f8336f0'}
+    @{Path='V6F1/boot.sh';Hash='df25924d9ba87899cf1951294b5d37f5c1f921c7c5dc5d8aac151ac9f8c974e1'}
     @{Path='V6F1/libCarPlayMenu-hud.so';Hash='5806c586208026ec3c3ce490f7062956ffde60b2d0a729b25ef7adf0d38af9be'}
     @{Path='V6F1/libcpprobe.so';Hash='82c426676b5f7ea949214905f756dc8615bb3638ba0e89e6b4ba94d2646f581f'}
     @{Path='V6F1/libcpreboot.so';Hash='e850c18e81fd982800a4400f0482a43ef3d4b512752e1e46241c37b5e4d93dbe'}
@@ -56,12 +56,12 @@ $payload=@(
     @{Path='V6F1/librghook-kombi.so';Hash='f2c425ab6ef9f8fe0d482c9843a8fb18f339ff3dd34e7262c9425fb7eff93fca'}
     @{Path='V6F1/librghook-most.so';Hash='f55adbd82d44a508f1b06866ffae80927afbbbb5cc6bab7440e6bd590c1280f2'}
     @{Path='V6F1/librghook.so';Hash='1815b074a305973b66ffbcfafb04392653325daa9f782b1257e9579c0058159f'}
-    @{Path='V6F1/restart.sh';Hash='ae4865b801eb3cdfae74c5a9d947bd8f4a8fa7dda2800bc267f16c275f5b6d5a'}
+    @{Path='V6F1/restart.sh';Hash='78cb58a0a57240b4b2b53f6553c36fececb9d5710569e6e8141d74c2cc40d14a'}
     @{Path='V6E9/CarPlayMenu-hud.xml';Hash='6f693a3d369bca613d91f33407d01ed88832e00153184754142fdcac61d6c84e'}
     @{Path='V6E9/CarPlayMenu.manifest';Hash='b9d9efc471b7ccd81043dc34a0a27d83e2a9493727f2f849f5a30dfb4833e4f0'}
     @{Path='V6E9/CarPlayMenu_ALL_Images.zip';Hash='b5dd88877cfa1d7858c02537d835fb6f804285d731bee17c739df407dcaa89fd'}
     @{Path='V6E9/CarPlayMenu_ALL_Texts.zip';Hash='06e81019fcf30ccab1ca2782d4fcf12807259c473872183a52cb626c9f165f79'}
-    @{Path='V6E9/boot.sh';Hash='10eea42fad86167d9feff34361ddb0cc92f78f87f1799670f71ddba48f8336f0'}
+    @{Path='V6E9/boot.sh';Hash='df25924d9ba87899cf1951294b5d37f5c1f921c7c5dc5d8aac151ac9f8c974e1'}
     @{Path='V6E9/libCarPlayMenu-hud.so';Hash='5806c586208026ec3c3ce490f7062956ffde60b2d0a729b25ef7adf0d38af9be'}
     @{Path='V6E9/libcpprobe.so';Hash='82c426676b5f7ea949214905f756dc8615bb3638ba0e89e6b4ba94d2646f581f'}
     @{Path='V6E9/libcpreboot.so';Hash='e850c18e81fd982800a4400f0482a43ef3d4b512752e1e46241c37b5e4d93dbe'}
@@ -69,7 +69,7 @@ $payload=@(
     @{Path='V6E9/librghook-kombi.so';Hash='f2c425ab6ef9f8fe0d482c9843a8fb18f339ff3dd34e7262c9425fb7eff93fca'}
     @{Path='V6E9/librghook-most.so';Hash='17d20ef922fb4fef727d5fa71abd6021de9a1e7a19fa2601f0e08c81fff24aea'}
     @{Path='V6E9/librghook.so';Hash='1815b074a305973b66ffbcfafb04392653325daa9f782b1257e9579c0058159f'}
-    @{Path='V6E9/restart.sh';Hash='ae4865b801eb3cdfae74c5a9d947bd8f4a8fa7dda2800bc267f16c275f5b6d5a'}
+    @{Path='V6E9/restart.sh';Hash='78cb58a0a57240b4b2b53f6553c36fececb9d5710569e6e8141d74c2cc40d14a'}
 )
 function Get-F15Digest($Path) { (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash }
 function Test-F15Files {
@@ -300,13 +300,18 @@ unpack() {
 function Save-F15Log($Label) {
     [void][IO.Directory]::CreateDirectory($folder)
     $base=Join-Path $folder ("{0}-{1}-{2}" -f $Label,(Get-Date -Format yyyyMMdd-HHmmss),([guid]::NewGuid().ToString('N').Substring(0,8)))
-    Invoke-F15Remote "on -f hu-omap cat /var/iap/rghook.log.prev 2>/dev/null || :; echo; echo '--- CURRENT ---'; on -f hu-omap cat /var/iap/rghook.log" "$base.partial"
+    Invoke-F15Remote "echo --- SETTINGS ---; for f in hud_f15_profile hud_car cluster hud_guidance hud_debug debug_log hud_inst hud_layout hud_box hud_text_handles hud_handles hud_street_width hud_street_format hud_street_format_seen safe_mode boot_strikes boot_pending; do echo -n `$f=; on -f hu-omap cat /var/opt/hmi/data/rw/carplaymenu/`$f 2>/dev/null || echo unset; echo; done; echo --- PREVIOUS ---; on -f hu-omap cat /var/iap/rghook.log.prev 2>/dev/null || :; echo; echo '--- CURRENT ---'; on -f hu-omap cat /var/iap/rghook.log" "$base.partial"
     [IO.File]::Move("$base.partial","$base.log")
     Write-Host "Saved $base.log"
+    $texts=$formats=$rejects=0
+    $cfg=$false
     $current=$false
     $standard=$n=$h=$r=$l=$j=$s=$g=$lanes=$shapes=$bars=$sent=0
     $last=''
     foreach ($line in [IO.File]::ReadLines("$base.log")) {
+        if ($line -eq '--- SETTINGS ---') {$cfg=$true;continue}
+        if ($line -eq '--- PREVIOUS ---') {$cfg=$false;continue}
+        if ($cfg -and $line -match '^(hud_f15_profile|hud_car|safe_mode|boot_strikes)=') {Write-Host $line}
         if ($line -eq '--- CURRENT ---') {$current=$true; continue}
         if (!$current) {continue}
         $msg=$line
@@ -323,16 +328,20 @@ function Save-F15Log($Label) {
         } elseif ($line -match '^(CarPlayMenu: HUD|RG 0x520|lanes [0-9]+|most:)') {$standard++}
         if ($msg -match '^CarPlayMenu: HUD .*fkt ') {
             $h++
+            if ($msg -match '^CarPlayMenu: HUD out .*fkt 210 ') {$texts++}
+            if ($msg -match '^CarPlayMenu: HUD out .*fkt 211 ') {$formats++}
+            if ($msg -match '^CarPlayMenu: HUD in .*fkt 21[01] op [f9] ') {$rejects++}
             if ($msg -match '^CarPlayMenu: HUD seen .*fkt 21d ') {$shapes++}
             if ($msg -match '^CarPlayMenu: HUD seen .*fkt 227 ') {$bars++}
             if ($msg -match '^CarPlayMenu: HUD out .*fkt 21d ') {$sent++}
         }
         if ($msg -match '^RG 0x520') {$r++}
         if ($msg -match '^lanes [0-9]+[ :]') {$lanes++}
-        if ($msg -match '^CarPlayMenu: HUD: (picture box |drawing on HUDTerminal |cluster layout )') {Write-Host $msg}
+        if ($msg -match '^CarPlayMenu: HUD: (picture box |drawing on HUDTerminal |cluster layout |car type |registry: HUDTerminal |no copies |copies to HUDTerminal |6WB: copies |handles|texts on street |layout probe:|first picture |6WB road icons |6WB street |text format |MOST registration refused|the picture buffer |no answer for the picture buffer |the cluster refused )') {Write-Host $msg}
     }
     Write-Host "Current | standard records $standard | tagged lines $n | HUD $h | route $r | lane messages $lanes"
     Write-Host "External shapes $shapes | bar updates $bars | outgoing shapes $sent"
+    Write-Host "Text writes $texts | format writes $formats | text/format refusals $rejects"
     if ($n) {
         Write-Host "Tagged only | swaps $s | active lane records $l | junctions $j | NMEA $g"
         if ($last) {Write-Host $last}

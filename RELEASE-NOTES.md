@@ -1,7 +1,7 @@
 # Guided setup v1.1.0-beta.7
 
 Beta.7 recognizes standard base and 6WB logs alongside tagged 6WA logs.
-Use the updated computer tools without reinstalling the plugin.
+Capture works without reinstalling. The 6WB text fix and startup guard require installation. See docs/setup/Upstream-beta7.md.
 
 Answer two questions using your vehicle equipment list.
 
@@ -20,7 +20,7 @@ overrides stop installation. HUD-only installation means guidance without
 an HMI patch and does not require a windshield display.
 
 Base and 6WB profiles are experimental. They use the unchanged upstream MOST renderer
-from commit 19a21c8dced60e4b59941b929ad7ccd2d3f02a71. Custom 6WA graphics,
+from commit f700dea235f363228d11362765a719434bff2965 (v1.5.5). Custom 6WA graphics,
 motion controls and enhanced logging do not apply. Base has no dedicated
 renderer. A compatible MOST HUDTerminal is required and some cars may show
 nothing. Check native BMW guidance first. A successful install only confirms

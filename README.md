@@ -2,11 +2,13 @@
 
 [![Download Latest Release](https://img.shields.io/badge/Download-Latest%20Release-176B41?style=for-the-badge&logo=github&logoColor=white)](https://github.com/sukhk527/F15-X5-CarPlay-Plus/releases/latest)
 
-Apple CarPlay turn-by-turn guidance for the **BMW F15 X5 with NBT Evo, a base, 6WA, or 6WB instrument cluster factory head-up display (HUD)**. This fork of [st1ng/nbtevo-carplay-advanced](https://github.com/st1ng/nbtevo-carplay-advanced) adapts the navigation graphics to the F15 using comparisons with factory BMW Navigation, including driving logs, photos and video.
+Apple CarPlay turn-by-turn guidance for the **BMW F15 X5 with NBT Evo, a base, 6WA, or 6WB instrument cluster, with or without a factory head-up display (HUD)**. This fork of [st1ng/nbtevo-carplay-advanced](https://github.com/st1ng/nbtevo-carplay-advanced) adapts the navigation graphics to the F15 using comparisons with factory BMW Navigation, including driving logs, photos and video.
 
 The BMW F16 X6 with the same NBT Evo and 6WA setup should also work, but compatibility remains unconfirmed.
 
 **[Download guided setup for Windows and macOS](https://github.com/sukhk527/F15-X5-CarPlay-Plus/releases/download/v1.1.0-beta.7/CarPlayPlus-Setup-v1.1.0-beta.7.zip)** · v1.1.0-beta.7 prerelease · [Installation instructions](#install)
+
+[Beta.7 changes, startup protection and cluster diagnostics](docs/setup/Upstream-beta7.md)
 
 ## Preview the installers
 
@@ -16,7 +18,7 @@ The BMW F16 X6 with the same NBT Evo and 6WA setup should also work, but compati
 
 Try **1 → 2 → 1** for an F15 with a 6WA cluster and factory HUD. The first choice starts setup, the second selects the cluster, and the third confirms the windshield HUD.
 
-> **Already running v1.0.0 on 6WA?** No reinstall is needed. The 6WA graphics are unchanged. Both launchers have been tested in simulation. Only 6WA with factory HUD has been road-tested. Windows first installation needs validation on a clean head unit.
+> **Already running v1.0.0 on 6WA?** The new startup guard requires an update on the car. The 6WA graphics are unchanged. Both launchers have been tested in simulation. Only 6WA with factory HUD has been road-tested. Windows first installation needs validation on a clean head unit.
 
 ## What it does
 
@@ -114,7 +116,7 @@ overrides stop installation. HUD-only installation means guidance without
 an HMI patch and does not require a windshield display.
 
 Base and 6WB profiles are experimental. They use the unchanged upstream MOST renderer
-from commit 19a21c8dced60e4b59941b929ad7ccd2d3f02a71. Custom 6WA graphics,
+from commit f700dea235f363228d11362765a719434bff2965 (v1.5.5). Custom 6WA graphics,
 motion controls and enhanced logging do not apply. Base has no dedicated
 renderer. A compatible MOST HUDTerminal is required and some cars may show
 nothing. Check native BMW guidance first. A successful install only confirms

@@ -30,13 +30,18 @@ function Invoke-F15Remote([string]$Command,[string]$Destination) {
 function Save-F15Log($Label) {
     [void][IO.Directory]::CreateDirectory($folder)
     $base=Join-Path $folder ("{0}-{1}-{2}" -f $Label,(Get-Date -Format yyyyMMdd-HHmmss),([guid]::NewGuid().ToString('N').Substring(0,8)))
-    Invoke-F15Remote "on -f hu-omap cat /var/iap/rghook.log.prev 2>/dev/null || :; echo; echo '--- CURRENT ---'; on -f hu-omap cat /var/iap/rghook.log" "$base.partial"
+    Invoke-F15Remote "echo --- SETTINGS ---; for f in hud_f15_profile hud_car cluster hud_guidance hud_debug debug_log hud_inst hud_layout hud_box hud_text_handles hud_handles hud_street_width hud_street_format hud_street_format_seen safe_mode boot_strikes boot_pending; do echo -n `$f=; on -f hu-omap cat /var/opt/hmi/data/rw/carplaymenu/`$f 2>/dev/null || echo unset; echo; done; echo --- PREVIOUS ---; on -f hu-omap cat /var/iap/rghook.log.prev 2>/dev/null || :; echo; echo '--- CURRENT ---'; on -f hu-omap cat /var/iap/rghook.log" "$base.partial"
     [IO.File]::Move("$base.partial","$base.log")
     Write-Host "Saved $base.log"
+    $texts=$formats=$rejects=0
+    $cfg=$false
     $current=$false
     $standard=$n=$h=$r=$l=$j=$s=$g=$lanes=$shapes=$bars=$sent=0
     $last=''
     foreach ($line in [IO.File]::ReadLines("$base.log")) {
+        if ($line -eq '--- SETTINGS ---') {$cfg=$true;continue}
+        if ($line -eq '--- PREVIOUS ---') {$cfg=$false;continue}
+        if ($cfg -and $line -match '^(hud_f15_profile|hud_car|safe_mode|boot_strikes)=') {Write-Host $line}
         if ($line -eq '--- CURRENT ---') {$current=$true; continue}
         if (!$current) {continue}
         $msg=$line
@@ -53,16 +58,20 @@ function Save-F15Log($Label) {
         } elseif ($line -match '^(CarPlayMenu: HUD|RG 0x520|lanes [0-9]+|most:)') {$standard++}
         if ($msg -match '^CarPlayMenu: HUD .*fkt ') {
             $h++
+            if ($msg -match '^CarPlayMenu: HUD out .*fkt 210 ') {$texts++}
+            if ($msg -match '^CarPlayMenu: HUD out .*fkt 211 ') {$formats++}
+            if ($msg -match '^CarPlayMenu: HUD in .*fkt 21[01] op [f9] ') {$rejects++}
             if ($msg -match '^CarPlayMenu: HUD seen .*fkt 21d ') {$shapes++}
             if ($msg -match '^CarPlayMenu: HUD seen .*fkt 227 ') {$bars++}
             if ($msg -match '^CarPlayMenu: HUD out .*fkt 21d ') {$sent++}
         }
         if ($msg -match '^RG 0x520') {$r++}
         if ($msg -match '^lanes [0-9]+[ :]') {$lanes++}
-        if ($msg -match '^CarPlayMenu: HUD: (picture box |drawing on HUDTerminal |cluster layout )') {Write-Host $msg}
+        if ($msg -match '^CarPlayMenu: HUD: (picture box |drawing on HUDTerminal |cluster layout |car type |registry: HUDTerminal |no copies |copies to HUDTerminal |6WB: copies |handles|texts on street |layout probe:|first picture |6WB road icons |6WB street |text format |MOST registration refused|the picture buffer |no answer for the picture buffer |the cluster refused )') {Write-Host $msg}
     }
     Write-Host "Current | standard records $standard | tagged lines $n | HUD $h | route $r | lane messages $lanes"
     Write-Host "External shapes $shapes | bar updates $bars | outgoing shapes $sent"
+    Write-Host "Text writes $texts | format writes $formats | text/format refusals $rejects"
     if ($n) {
         Write-Host "Tagged only | swaps $s | active lane records $l | junctions $j | NMEA $g"
         if ($last) {Write-Host $last}

@@ -6,7 +6,8 @@ ROOT = Path(__file__).resolve().parents[1]
 TAG = 'V6F1 start=42 ms=10 part=1 seq=2 lost=0 '
 HUD = 'CarPlayMenu: HUD out  fkt 21d op 6 len 30'
 STD = HUD+'\nRG 0x5202 0=42\nlanes 0: 1/0/90\nCarPlayMenu: HUD seen 0101>2021 fkt 227 op d'
-CASES = [(STD,'standard records 4 | tagged lines 0 | HUD 2 | route 1 | lane messages 1'),
+CASES = [('CarPlayMenu: HUD out  fkt 210 op 6\nCarPlayMenu: HUD out  fkt 211 op 6\nCarPlayMenu: HUD in   0101>2001 fkt 211 op f len 2','Text writes 1 | format writes 1 | text/format refusals 1'),
+         (STD,'standard records 4 | tagged lines 0 | HUD 2 | route 1 | lane messages 1'),
          (TAG+HUD+'\n'+TAG+'D3 NMEA test','tagged lines 2 | HUD 1'),
          (STD+'\n'+TAG+HUD,'standard records 4 | tagged lines 1 | HUD 3'),
          ('','No recognized current records')]
@@ -23,9 +24,10 @@ class Formats(unittest.TestCase):
             env=dict(os.environ, HOME=d, USERPROFILE=d, SystemRoot=d, PATH=d+':'+os.environ['PATH'])
             cmd=['pwsh','-NoProfile','-File',ps] if ps else ['sh','capture.sh']
             for body,expected in CASES:
-                fixture=TAG+HUD+'\n--- CURRENT ---\n'+body+'\n'
+                fixture='--- SETTINGS ---\nhud_f15_profile=6wb_hud\n--- PREVIOUS ---\n'+TAG+HUD+'\n--- CURRENT ---\n'+body+'\n'
                 (home/'fixture').write_text(fixture)
                 res=subprocess.run(cmd+['carplay'],cwd=ROOT,env=env,text=True,capture_output=True,timeout=15)
+                self.assertIn("hud_f15_profile=6wb_hud",res.stdout)
                 self.assertIn(expected,res.stdout,res.stderr)
                 self.assertEqual(res.returncode,0 if body or ps else 1)
                 self.assertIn(fixture,[f.read_text() for f in home.rglob('carplay-*.log')])

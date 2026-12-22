@@ -442,6 +442,9 @@ restart_unit() {
     if command -v sync >/dev/null 2>&1; then
         sync || { say 'Final sync failed. Restart skipped; reboot manually after inspection.'; exit 3; }
     fi
+    if [ -f "$PLUGIN/hud_only" ] && [ -d "$SETTINGS" ]; then
+        echo 1 > "$SETTINGS/restart_asked" || :
+    fi
     if [ -n "$ONOFF" ]; then
         onoff_rc=0
         if [ -n "$ONOFF_ON" ]; then on -f "$ONOFF_ON" "$ONOFF" appreset || onoff_rc=$?
@@ -658,7 +661,7 @@ if [ "$(uname -s)" != QNX ]; then
     if [ -n "$F15_PROFILE" ] && [ "$F15_PROFILE" != 6wa ] && [ "$F15_PROFILE" != 6wa_nohud ]; then
         standard=$HERE/F15-PowerShell/Standard/librghook-most.so
         digest=$($SHA256 < "$standard") || die 'Missing standard MOST renderer'
-        [ "${digest%% *}" = 28a1768f7037b15c349bfcc1b3d8596123936098017a16a82a51818bf16a28b7 ] || die 'Standard renderer checksum failed'
+        [ "${digest%% *}" = 1b82ad7dae0e27bf347c5755db5c368dade5d0ad62f3857a7b14e6b5dcdb7b49 ] || die 'Standard renderer checksum failed'
         mkdir "$WORK/profile" || die 'Cannot prepare renderer'
         for item in $FILES_FULL $FILES_HUD; do
             cp "$SRC/$item" "$WORK/profile/$item" || die 'Cannot stage profile files'
@@ -2064,8 +2067,7 @@ if [ "$ACTION" = install ]; then
     chmod 755 "$BACKUP/staged-plugin"
     for item in $LIBS; do chmod 755 "$BACKUP/staged-plugin/$item"; done
     if [ "$MODE" = hud ]; then
-        # the HUD-only menu under the plugin's names; hud_only: boot.sh skips its bootloop guard (the HMI may never start this menu,
-        # on a car not coded for apps, and it patches nothing)
+        # hud_only enables the startup watcher on cars without menu support.
         mv "$BACKUP/staged-plugin/libCarPlayMenu-hud.so" "$BACKUP/staged-plugin/libCarPlayMenu.so" || die 'Cannot stage the HUD-only menu.'
         mv "$BACKUP/staged-plugin/CarPlayMenu-hud.xml" "$BACKUP/staged-plugin/CarPlayMenu.xml" || die 'Cannot stage the HUD-only menu.'
         echo 1 > "$BACKUP/staged-plugin/hud_only" || die 'Cannot stage the HUD-only marker.'
