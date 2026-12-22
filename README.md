@@ -1,48 +1,49 @@
 # BMW F15 X5 CarPlay Plus
 
-[![Download Latest Release](https://img.shields.io/badge/Download-Latest%20Release-176B41?style=for-the-badge&logo=github&logoColor=white)](https://github.com/sukhk527/F15-X5-CarPlay-Plus/releases/latest)
+Show Apple CarPlay turn-by-turn directions in the BMW F15 X5 instrument cluster and, where equipped, the factory head-up display (HUD). This fork of [st1ng/nbtevo-carplay-advanced](https://github.com/st1ng/nbtevo-carplay-advanced) includes the upstream integration and guided installers for Windows and macOS. You only need this package.
 
-Apple CarPlay turn-by-turn guidance for the **BMW F15 X5 with NBT Evo, a base, 6WA, or 6WB instrument cluster, with or without a factory head-up display (HUD)**. This fork of [st1ng/nbtevo-carplay-advanced](https://github.com/st1ng/nbtevo-carplay-advanced) adapts the navigation graphics to the F15 using comparisons with factory BMW Navigation, including driving logs, photos and video.
+**[GitHub Releases](https://github.com/sukhk527/F15-X5-CarPlay-Plus/releases) · [Choose your cluster](#choose-your-cluster) · [Install](#install) · [Capture logs](#capture-logs)**
 
-The BMW F16 X6 with the same NBT Evo and 6WA setup should also work, but compatibility remains unconfirmed.
+**Confirmed on the road** — F15 X5 with NBT Evo iDrive 6, 6WA and factory HUD. Base, 6WB and 6WA without a HUD remain experimental. The F16 X6 with equivalent equipment may work, but compatibility is unconfirmed.
 
-**[Download guided setup for Windows and macOS](https://github.com/sukhk527/F15-X5-CarPlay-Plus/releases/download/v1.1.0-beta.7/CarPlayPlus-Setup-v1.1.0-beta.7.zip)** · v1.1.0-beta.7 prerelease · [Installation instructions](#install)
+## What changed in v1.1.0-beta.7
 
-[Beta.7 changes, startup protection and cluster diagnostics](docs/setup/Upstream-beta7.md)
-
-## Preview the installers
-
-![Windows and macOS guided setup menus](docs/setup/Menus-beta7.png)
-
-[Download the interactive walkthrough](https://github.com/sukhk527/F15-X5-CarPlay-Plus/releases/download/v1.1.0-beta.7/Menus-beta7.html) and open it in a browser. The demo runs offline and simulates the checks. It cannot read your car or install software. The same walkthrough is in `docs/setup/Menus-beta7.html` in the ZIP.
-
-Try **1 → 2 → 1** for an F15 with a 6WA cluster and factory HUD. The first choice starts setup, the second selects the cluster, and the third confirms the windshield HUD.
-
-> **Already running v1.0.0 on 6WA?** Keep your existing installation. Both 6WA choices retain the original V6F1 files, including the original startup scripts without the newer boot-loop guard. Only the F15 with 6WA and factory HUD is confirmed. Both launchers have been tested in simulation. Only 6WA with factory HUD has been road-tested. Windows first installation needs validation on a clean head unit.
-
-## What it does
-
-### CarPlay Advanced Settings in iDrive
-
-The original [nbtevo-carplay-advanced](https://github.com/st1ng/nbtevo-carplay-advanced) project adds a **CarPlay Advanced Settings** menu to BMW’s NBT Evo head unit and brings iPhone turn-by-turn guidance to the instrument cluster and HUD. This fork includes that integration and adapts the graphics for the F15 X5. You only need to install this fork.
-
-On supported iDrive 5 systems, the original full plugin also offers full-screen CarPlay and extra controller functions. This guide uses the **HUD-only installation** on iDrive 6, where full-screen and controller support depend on the car’s existing configuration.
-
-**To open the menu**, park the vehicle and restart the head unit once after installation. From the BMW iDrive home screen, select **Media/Radio → CarPlay Advanced Settings**. If you’re in CarPlay, return to the BMW home screen first.
-
-| Menu item | What to do |
+| If you already have… | What to do |
 | --- | --- |
-| **CarPlay directions in HUD** | Enable turn-by-turn guidance, then start a route on your iPhone through CarPlay. |
-| **Car and HUD type** | Choose **BMW 6WA cluster** for the reference F15. The other profiles in the menu have not been validated on this vehicle. |
-| **HUD effects** | Choose an effect colour, try **Fill toward the turn** or **Blink near the turn**, or enable **HUD debug log** for troubleshooting. |
-| **Restart CarPlay** | Apply guidance changes by starting a fresh CarPlay session. You can also disconnect and reconnect the phone. |
-| **iDrive control → Touchpad** | On equipped iDrive 6 vehicles, adjust touchpad settings. Use **Restart to apply** when prompted. |
+| Working 6WA guidance from v1.0.0 (V6F1) | Keep it installed. All 13 files in the 6WA installation package match V6F1. |
+| Base or 6WB on beta.6 | Use macOS to upgrade if you want the newer standard renderer and startup protection. Keep your original equipment selections. |
+| Any supported profile and you only want better logs | Extract beta.7 on your computer and use the new capture tools. No vehicle changes are needed. |
+| An unknown or incomplete installation | Use **2** to inspect the head unit. Keep the backups and resolve any conflicting settings before continuing. |
 
-**If the menu is missing**, check that BMW Apps (A4A) is enabled. The menu requires A4A. Turn-by-turn guidance can still work without the menu. Reconnect CarPlay and start a route to check. For this fork’s picture alignment and GPS tilt settings, see [F15 calibration](#5-check-the-f15-calibration).
+> **Startup protection differs by cluster.** Base and 6WB include a startup guard adapted from [upstream 2.0.0-rc.1](https://github.com/st1ng/nbtevo-carplay-advanced/releases/tag/v2.0.0-rc.1). After three consecutive failed starts, the next boot skips the plugin links. Short power cycles can also count. Both 6WA profiles retain the original V6F1 startup scripts, which lack this newer protection.
 
-### How guidance appears on the F15
+## Choose your cluster
 
-The iPhone supplies the maneuver, street, distance and available lane guidance. The plugin draws directions in the area used by BMW Navigation. The cluster and windshield HUD can show different information. This project focuses on guidance symbols and text, not a full map.
+Check the vehicle equipment list before starting. The installer asks two questions and uses the answers to select the files and settings. It cannot identify the physical cluster for you.
+
+1. **Which instrument cluster is installed?** Choose **1** Base, **2** 6WA or **3** 6WB.
+2. **Is a factory windshield HUD installed?** Choose **1** Yes or **2** No. If you normally switch the HUD off, still answer Yes if it is fitted.
+
+| Cluster | Factory HUD | Answers | Saved profile | Expected behavior |
+| --- | --- | --- | --- | --- |
+| Base | No | 1 → 2 | `base` | Looks for a compatible MOST navigation display. Guidance may be unavailable. |
+| Base | Yes | 1 → 1 | `base_hud` | Uses upstream analog HUD routing. Check the windshield and cluster separately. |
+| 6WA | No | 2 → 2 | `6wa_nohud` | Uses the custom F15 layout and automatic display routing. Untested without HUD. |
+| **6WA** | **Yes** | **2 → 1** | `6wa` | **Road-tested configuration** with custom F15 graphics and automatic routing. |
+| 6WB | No | 3 → 2 | `6wb` | Uses the digital cluster layout without a windshield copy. |
+| 6WB | Yes | 3 → 1 | `6wb_hud` | Sends guidance to the digital cluster and copies it to the HUD. |
+
+**6WB windshield only** — Start from main menu **5**, then choose 6WB and Yes. This selects `hud_only` and leaves out the cluster copy. Use the same menu for recovery. The installer also uses the term *HUD-only installation* for guidance without an HMI patch. That installation mode applies to all six combinations, even cars without a windshield display.
+
+### Base and 6WB
+
+These profiles use the [upstream v1.5.5 MOST renderer](https://github.com/st1ng/nbtevo-carplay-advanced/tree/v1.5.5). Base has no dedicated graphics layout. Check whether factory BMW Navigation already shows directions before testing. A successful software installation cannot add missing display hardware. On Base with HUD, the internal setting `hud_car=6wa` selects upstream analog routing. It does not install the custom 6WA graphics.
+
+On 6WB, the renderer hides road icons on the affected layout and shortens long street names to fit the available width. [Upstream testers confirmed this on an F36](https://github.com/st1ng/nbtevo-carplay-advanced/issues/98). F15 confirmation is pending. [Irregular distance updates reported on another F15 build](https://github.com/st1ng/nbtevo-carplay-advanced/issues/89#issuecomment-7736326034) remain unverified here.
+
+### 6WA guidance preview
+
+Both 6WA profiles use V6F1 with the F15 picture box `40 20 140 120`. During cruise, distance appears beside the upcoming maneuver above the direction marker. When lane guidance takes over, distance moves to the lower left. A countdown bar beside the junction shows the remaining approach. These previews illustrate 6WA only.
 
 | Daytime · White | Nighttime · Amber |
 | --- | --- |
@@ -55,221 +56,81 @@ These are simulations. Download [preview.html](preview.html) and open the saved 
 - **F15 layout.** The marker clears the odometer line. The next-turn cue sits apart from the lane arrows so it is easier to count lanes.
 - **Intersection detail.** When the phone supplies branch angles, the display can show alternative roads alongside the highlighted route. The detailed approach can begin up to 800 m out during guidance phase 3. Other phases use 300 m.
 - **Experimental marker rotation.** Recent GPS course changes can tilt the cruise marker by 15° or 30°. It can lag a bend. It returns upright at low speed or when valid samples stop. It does not measure steering angle.
-- **Lane information.** The phone decides which lanes to recommend. The display cannot determine which lane the vehicle occupies. Guidance varies by app and route.
-
-## Supported software and hardware
-
-| Configuration | Status |
-| --- | --- |
-| F15 X5, 6WA, factory HUD, NBT Evo iDrive 6 | Road-tested with the wider countdown bar. |
-| F15 X5, 6WA without HUD | Same graphics with automatic routing. Untested. |
-| F15 X5, 6WB with or without HUD | Untested. Seeking volunteers. |
-| F15 X5, base cluster with or without HUD | Untested. Seeking volunteers. |
-| F16 X6, 6WA | Additional target. Vehicle confirmation pending. |
-
-The reference head unit reported `NBTEvo_ID5_2403_Release-ID5_2403-525-2403A-Build-1` and iDrive 6. A matching model year alone does not establish compatibility. This guide covers the **HUD-only MOST** path. It does not activate CarPlay or enable SSH.
-
-## Prerequisites
-
-- Confirm the cluster and HUD options from the vehicle equipment list. Check that CarPlay already works and note what BMW Navigation shows in the cluster and windshield HUD.
-- Use an ENET OBD-to-Ethernet cable and a computer with OpenSSH. Guided setup supports Windows and macOS. Linux users can follow the manual steps. The repository includes prebuilt libraries in `plugin/`.
-- The head unit must already allow authorized root SSH access over ENET at `169.254.199.99`. Have the correct credentials and a trusted SSH fingerprint for **your own** head unit. Do not post either.
-- The optional iDrive settings menu requires A4A apps coding. Directions take effect on the next CarPlay connection.
-- Park, keep the ignition and head unit on, maintain stable power and disconnect CarPlay before installing. Close other coding and diagnostic sessions. Keep the cable connected until the installer finishes.
 
 ## Install
 
-**One ZIP includes both launchers and the prebuilt plugin.** You do not need to install the upstream project first. The guided setup opens a console with numbered choices. You can complete it without copying commands or changing system settings manually.
+### Before connecting
 
-1. Read the [compatibility table](#supported-software-and-hardware) and [prerequisites](#prerequisites). Confirm your cluster and HUD from the vehicle equipment list. The launcher cannot identify your physical cluster.
-2. Open [Releases](https://github.com/sukhk527/F15-X5-CarPlay-Plus/releases) and find **v1.1.0-beta.7**. Under **Assets**, choose `CarPlayPlus-Setup-v1.1.0-beta.7.zip`. GitHub’s automatic source archives and the older v1.0.0 Windows upgrade kit use different instructions.
-3. Extract the entire ZIP into a new, writable folder on your computer. Open **CarPlayPlus** and read **START-HERE.txt**. Keep all files together and preserve previous backups.
-4. Double-click the launcher for your computer. **Option 4** checks the local files without connecting to the car. Run it first, then reopen the launcher when ready.
+- Confirm **NBT Evo iDrive 6**, working CarPlay and authorized root SSH access over ENET at `169.254.199.99`. You need an ENET cable, OpenSSH Client, the head unit password and a trusted fingerprint for your own vehicle. This package does not activate CarPlay, enable SSH or change vehicle coding.
+- The reference firmware is `NBTEvo_ID5_2403_Release-ID5_2403-525-2403A-Build-1`. Windows first installation checks the reference 2403A firmware and original files. Mac checks a broader set of builds. Stop if the firmware or installation plan is unexpected.
+- Park with stable power, keep the head unit awake, disconnect CarPlay and close coding tools. Keep ENET connected until installation finishes. Changes affect head-unit startup. Preserve all backups.
 
-| | Windows 10 or 11 | macOS |
+### Get the package
+
+Once **v1.1.0-beta.7** appears on GitHub Releases, open **Assets** and download **CarPlayPlus-Setup-v1.1.0-beta.7.zip**. The ZIP contains both installers, the prebuilt plugin and the previews. Extract the entire folder to a new writable location. Read [START-HERE.txt](START-HERE.txt) before opening a launcher.
+
+| Task | Windows 10 or 11 | macOS |
 | --- | --- | --- |
-| Extract | Right-click the ZIP → **Extract All** | Double-click the ZIP in Finder |
-| Launch | **Start-Windows.cmd** | **Start-Mac.command** |
-| First installation | **1** · First install | **1** · First install or upgrade |
-| Existing installation | Use macOS for upgrades | **1** · First install or upgrade |
-| Read settings or status | **2** | **2** |
-| Verify offline | **4** | **4** |
-| 6WB windshield only | **5** | **5** |
-| Resume calibration after a successful install | **3** | **3** |
+| Launch | Extract All, then double-click **Start-Windows.cmd** | Extract in Finder, then double-click **Start-Mac.command** |
+| 1 | First install on a clean unit | First install or upgrade |
+| 2 | Read car settings | Check installation status |
+| 3 | Resume calibration | Resume calibration |
+| 4 | Verify offline | Verify offline |
+| 5 | 6WB windshield only | 6WB windshield only |
+| 0 | Exit | Exit |
+| Keep these backups | `%USERPROFILE%\F15-HUD-Backups` | `BACKUP` inside the extracted folder |
 
-### Cluster profiles
+Windows uses 64-bit Windows PowerShell 5.1 and OpenSSH Client. No WSL or Git is required. Approve downloaded scripts only if you trust the package. On Mac, use the normal macOS approval controls. Leave system security protections enabled.
 
-Answer two questions using your vehicle equipment list.
+![Windows and Mac installer menus](docs/setup/Menus-beta7.png)
 
-1. Select your cluster (1 Base, 2 6WA, 3 6WB).
-2. Select factory windshield HUD (1 Yes, 2 No). Choose Yes even if switched off.
+Open [Menus-beta7.html](docs/setup/Menus-beta7.html) from the extracted folder to try the setup offline. The walkthrough simulates both launchers without contacting a car.
 
-6WA uses custom graphics and automatic terminal routing. Only 6WA with
-factory HUD has been road tested. 6WB with HUD defaults to both displays.
-Without HUD, 6WB uses cluster guidance. Base uses automatic detection
-without HUD and analog HUD routing with HUD.
+### Run setup
 
-For 6WB windshield guidance alone, select the 6WB windshield-only option from
-the main menu (option 5 on either platform), then confirm 6WB and HUD. Use the same
-mode on resume or upgrade. Conflicting saved profiles or manual hud_inst
-overrides stop installation. HUD-only installation means guidance without
-an HMI patch and does not require a windshield display.
+1. Choose **4** to verify package files offline. Reopen the launcher and connect ENET.
+2. Select **1** for normal installation, then answer the two equipment questions. For the confirmed 6WA with HUD, the complete sequence is **1 → 2 → 1**.
+3. Verify the SSH fingerprint against your own head unit before entering its password. Stop on a mismatch. Multiple prompts are normal.
+4. Review the dry run. It may upload temporary files. Confirm iDrive 6, HUD-only mode, MOST, the expected profile, adequate space and successful checks. Press Enter to cancel or type `YES` to proceed.
+5. Wait for installation and calibration to finish. Keep the backup directory and installer output. Both launchers have been tested in simulation. First installation on a clean Windows-connected head unit still needs vehicle testing.
 
-Base and 6WB profiles are experimental. They use the unchanged upstream MOST renderer
-from commit f700dea235f363228d11362765a719434bff2965 (v1.5.5). Custom 6WA graphics,
-motion controls and enhanced logging do not apply. Base has no dedicated
-renderer. A compatible MOST HUDTerminal is required and some cars may show
-nothing. Check native BMW guidance first. A successful install only confirms
-software placement. Stop if the selected profile differs from the dry run.
-Use the same selection for upgrades and resume. Never force a profile change.
+If installation succeeded but calibration was interrupted, choose **3** with the same equipment answers. For windshield-only mode, use **5 → 3**. Confirm with `RESUME` on Windows or `SET` on Mac. Recovery checks the saved profile and fills missing values. Stop on conflicting values or a missing profile marker. Do not overwrite settings or copy 6WA coordinates to other clusters.
 
-### Windows
+### Check guidance in iDrive
 
-Use 64-bit Windows PowerShell 5.1 and the Windows OpenSSH Client. No WSL or Git is required. If prompted, approve the two downloaded setup scripts only if you trust the package. The launcher applies its PowerShell policy to this session only. Start with **Start-Windows.cmd**. The top-level `F15.ps1` is for diagnostics and layout controls.
+Reconnect CarPlay while parked. Start an Apple Maps route and check the maneuver, street and distance on each display. Cancel the route and confirm guidance clears. Follow road signs and the main navigation display if guidance differs. Have a passenger observe moving tests.
 
-- **First install** checks the reference iDrive 6 2403A firmware and original `mm-ipod` file. It stops if it finds an earlier installation. If you are unsure what is installed, first use **2** to inspect the settings.
-- Windows guided setup is for first installs. If a check fails, keep the backups and investigate. Do not delete previous files to force a first install.
+For the optional settings menu, restart iDrive while parked and open **Media/Radio → CarPlay Advanced Settings** from the BMW home screen. The menu requires BMW Apps (A4A) coding. Check **CarPlay directions in HUD**, leave **Car and HUD type** consistent with your selected profile and use **HUD effects → HUD debug log** for temporary diagnostics.
 
-### macOS
+## How it works
 
-Open **Start-Mac.command** in Finder. Terminal opens automatically. If macOS asks for approval, verify the source before using the normal macOS approval controls. Leave Gatekeeper enabled. The Mac launcher uses the original installer’s broader firmware checks. Compare the reported build with the [reference vehicle](#supported-software-and-hardware) before proceeding.
+The installer sets up a startup hook and a wrapper around `mm-ipod`. The selected MOST library reads CarPlay guidance from the iPhone and sends drawing and text commands to the car’s navigation display. The phone supplies maneuvers and lane recommendations. It cannot identify your actual lane. This integration displays guidance symbols and text. It does not project a live map or patch the iDrive 6 HMI executable.
 
-### Review and confirm
+## Capture logs
 
-1. Park with stable power, connect ENET, end other coding sessions and disconnect CarPlay. Select the appropriate install option. Answer both equipment questions.
-2. Verify the first SSH fingerprint against your own head unit. Stop on a mismatch. Enter the head unit password when prompted. Several prompts are normal.
-3. Review the dry run. It can stage temporary files. Look for **iDrive 6**, **HUD-only**, **MOST**, sufficient space and a successful dry run. Stop on errors, unfamiliar firmware or unexpected HMI changes.
-4. **At the installation prompt, press Enter to cancel or type `YES` to install.** Keep power and ENET connected until setup finishes. Preserve the backup folder shown below.
-5. A first install fills missing profile calibration values. If calibration stops, the plugin may already be installed. Confirm installation success before using **3**. This option fills missing values and stops on conflicting values. Only on 6WA, review [calibration](#5-check-the-f15-calibration) before changing an existing setup.
+Enable debug logging if available. For a BMW comparison, keep CarPlay connected without a phone route. Run BMW Navigation, park and save the BMW log **before disconnecting**. End BMW guidance, reconnect CarPlay and repeat with Apple Maps. Use one capture per leg from the extracted project folder.
 
-| Backup location | What to keep |
-| --- | --- |
-| Windows | The entire `%USERPROFILE%\F15-HUD-Backups` folder, including the manifest, numbered files and logs |
-| macOS | The entire `BACKUP` directory inside the extracted project |
+| Leg | Mac Terminal | Windows PowerShell |
+| --- | --- | --- |
+| BMW Navigation | `sh capture.sh bmw` | `.\F15.ps1 bmw` |
+| CarPlay | `sh capture.sh carplay` | `.\F15.ps1 carplay` |
 
-### Check guidance while parked
+The helpers print the saved path. They capture selected settings, startup state and the previous and current raw logs when available. Counts cover only the current segment. Standard base and 6WB logs now report HUD traffic, route and lane messages, drawing requests, text writes and refusals. Tagged 6WA logs also include swaps, junction events and GPS counters. A drawing request alone cannot confirm what appeared on screen.
 
-Reconnect CarPlay, start an Apple Maps route and compare the turn and distance with your phone. Check the cluster and windshield HUD separately. Cancel the route and confirm the display clears. Restart iDrive while parked for the optional **Media/Radio → CarPlay Advanced Settings** menu on cars with BMW Apps (A4A).
-
-If guidance disagrees with the road, follow road signs and the main navigation display. Have a passenger observe any moving tests.
-
-## Manual installation for macOS and Linux
-
-**6WA only. For base or 6WB use guided setup and skip manual calibration.** Skip this section if guided setup succeeded. These commands are an alternative for experienced users and Linux installations.
-
-### 1. Download the fork
-
-Choose **Code → Download ZIP** on [this fork](https://github.com/sukhk527/F15-X5-CarPlay-Plus), extract it and open a terminal in the directory containing `carplay-advanced.sh` and `plugin/`. Alternatively, use Git.
-
-```sh
-git clone https://github.com/sukhk527/F15-X5-CarPlay-Plus.git
-cd F15-X5-CarPlay-Plus
-```
-
-Verify the files using the command for your computer. Stop if the manifest is missing, a file fails or this checkout still contains only upstream code.
-
-```sh
-# macOS
-shasum -a 256 -c SHA256SUMS
-
-# Linux
-sha256sum -c SHA256SUMS
-```
-
-### 2. Connect over ENET
-
-Connect the cable and wait for the wired adapter to acquire a link-local address in the `169.254.x.x` range. macOS normally handles this automatically. On Linux, select **Link-Local Only** for the wired adapter's IPv4 method if needed.
-
-```sh
-sh carplay-advanced.sh status
-```
-
-Verify the host fingerprint before accepting the first connection. Stop if it differs from your trusted record. Enter your password at the prompt. If the connection specifically reports **no matching MAC** and the head unit offers `hmac-sha1`, set the following option for this terminal and retry status. Avoid changing global SSH settings.
-
-```sh
-export CPA_SSH_OPTS='-o MACs=+hmac-sha1'
-sh carplay-advanced.sh status
-```
-
-### 3. Review the installation plan
-
-```sh
-sh carplay-advanced.sh install --hud --cluster most --dry-run
-```
-
-The installer checks the files and firmware, stages the plugin and reports planned changes. A dry run can transfer temporary files. It does not activate the installation. Confirm the plan shows HUD-only guidance, MOST and sufficient space. Stop on errors, an unexpected head unit or an unexpected install mode.
-
-### 4. Install and preserve the backup
-
-```sh
-sh carplay-advanced.sh install --hud --cluster most
-```
-
-Read the plan before confirming. The installer saves copies locally under `BACKUP/` and on the head unit. Keep the original files and the dated backup folders together. Wait for the completion summary. A restart is optional for directions and required for the menu to appear on A4A-equipped cars. To restart later while parked, run `sh carplay-advanced.sh restart`.
-
-### 5. Check the F15 calibration
-
-**Do this before reconnecting CarPlay.** The F15 adaptive layout requires `hud_car=6wa` and `hud_box=40 20 140 120`. The compiled fallback box starts at 55, so a fresh install may show a different layout. The following command prints and saves your current settings locally. Keep the file for reversal. Use a fresh filename each time.
-
-```sh
-mkdir -p BACKUP
-snapshot="BACKUP/f15-settings-$(date +%Y%m%d-%H%M%S).txt"
-ssh -T -o HostKeyAlgorithms=+ssh-rsa -o MACs=+hmac-sha1 root@169.254.199.99 \
-  "on -f hu-omap sh -c 'cd /var/opt/hmi/data/rw/carplaymenu || exit 1
-  for f in cluster hud_car hud_box hud_v6a hud_v6c hud_e_lower hud_e7_tilt
-  do
-    echo \$f
-    if test -f \$f; then cat \$f; else echo unset; fi
-    echo
-  done'" > "$snapshot" && cat "$snapshot"
-```
-
-Stop if the read fails, the cluster setting is not `most`, or the hardware is uncertain. If the two calibration values already match, skip the next command. **Only on a confirmed reference-style F15 6WA setup**, use this to set the two display values. It overwrites those two settings.
-
-```sh
-ssh -T -o HostKeyAlgorithms=+ssh-rsa -o MACs=+hmac-sha1 root@169.254.199.99 \
-  "on -f hu-omap sh -c 'cd /var/opt/hmi/data/rw/carplaymenu && test x\$(cat cluster) = xmost && echo 6wa > hud_car && echo 40 20 140 120 > hud_box && cat hud_car hud_box'"
-```
-
-If `hud_v6a` is 1, a legacy override is active. Review the earlier configuration before changing it. With that override absent or off, choose one layout below and reconnect CarPlay. The default enables experimental tilt when no previous preference exists.
-
-| Command | Result |
-| --- | --- |
-| `sh layout.sh tilt` | Adaptive layout with GPS tilt |
-| `sh layout.sh auto` | Adaptive layout with an upright marker |
-| `sh layout.sh lower` | Keep distance in the lower position |
-
-### 6. Verify while parked
-
-Start a route in Apple Maps. Compare the maneuver and distance with the phone. Check the cluster and HUD individually, then cancel the route and confirm the guidance clears. On an A4A-equipped car, look under **Media/Radio → CarPlay Advanced Settings** after restart. During moving tests, have a passenger observe. Follow road signs and the main navigation display if the guidance disagrees.
+Disable debug logging after testing. Logs may include precise locations and destinations. Keep raw logs, passwords, VINs and backups private.
 
 ## Troubleshooting
 
 | Symptom | What to check |
 | --- | --- |
-| Launcher will not open | Extract all files to a local folder. Check OS approval prompts and Windows OpenSSH Client availability. Respect managed device restrictions. |
-| Calibration stopped | Keep CarPlay disconnected. Check the installation log and review existing values before using option 3. |
-| SSH times out | Check ignition, ENET adapter address, cable and authorized SSH access. |
-| Directions are missing | Confirm the installation completed, reconnect CarPlay, start active guidance and check `sh carplay-advanced.sh status`. |
-| Settings menu is missing | Check A4A coding and restart the head unit while parked. |
-| Marker is offset or the old layout remains | Recheck the 6WA picture box and saved legacy switches in step 5. |
-| No lane graphics | Check whether the phone actually shows lane recommendations for the maneuver. |
-| Cluster and HUD differ | Record the result separately for each display. Do not force a different cluster profile. |
+| Installer stops on existing files | Keep the backup. Windows first install requires a clean unit. Use macOS for a compatible upgrade. |
+| No directions on a base cluster | Compare native BMW Navigation and review terminal registration in the log. Some displays lack a compatible navigation surface. |
+| 6WB text cuts off or updates lag | Note the road name length, distance, time and affected display. Standard logs lack precise timing. A passenger video can help. |
+| No settings menu | Check BMW Apps coding and restart iDrive. Guidance takes effect on the next CarPlay connection. |
+| `safe_mode=1` on base or 6WB | Stop testing. Preserve backups and inspect `boot_guard.log` before reinstalling. |
+| Existing settings conflict with the selected profile | Check the equipment list and previous installation. Manual `hud_inst` overrides block setup. Do not delete files to bypass a check. |
 
-### Capture a comparison log
-
-**Already running beta.6?** Extract beta.7 on your computer and use its capture tools. No head unit reinstall is needed. The helpers keep the previous and current raw logs together and summarize only the current segment. Standard records come from the upstream renderer used for base and 6WB. Tagged lines include extra 6WA diagnostics. Format counts do not identify hardware.
-
-Lane messages are received data, not proof of a displayed lane. External shapes and bar updates count observed traffic. Outgoing shapes count drawing requests. GPS, swap and junction counts apply only to tagged logs.
-
-Enable **HUD effects → HUD debug log** if available. For a BMW Navigation baseline, keep CarPlay connected without active phone guidance. For the CarPlay leg, end BMW guidance and start a phone route. **Park and save each leg before disconnecting CarPlay**. Reconnect between legs. Use only the command for the leg just completed.
-
-```sh
-sh capture.sh bmw
-sh capture.sh carplay
-```
-
-The capture command prints the saved file path. On Windows use the separate top-level F15.ps1 diagnostics script with the bmw, carplay or folder action. Turn off debug logging after testing. Logs may contain exact locations and destinations. Keep them private.
+See [upstream changes and display diagnostics](docs/setup/Upstream-beta7.md) for the evidence behind each profile.
 
 ## Update or uninstall
 
@@ -288,10 +149,6 @@ sh carplay-advanced.sh uninstall --keep-config
 ```
 
 Follow the restart prompt and check `sh carplay-advanced.sh status`. If an operation fails, preserve the installer output and backup directories. Avoid manually overwriting head-unit system files.
-
-## How it works
-
-The HUD-only installer sets up a route-guidance wrapper for `mm-ipod` and the MOST library `librghook-most.so`. It receives iPhone guidance over iAP2 and draws polygons on the MOST HUDTerminal. This path uses a startup hook and file links without patching the HMI executable. It does not require an additional upstream installation.
 
 ## Build and test
 
