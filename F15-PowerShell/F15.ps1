@@ -42,13 +42,15 @@ $archive=Join-Path $env:USERPROFILE 'F15-HUD-Backups'
 $expectedHmi='6e2267a592e8b6b8b7c66a70e1f0d4eedced798ddc90866793d82c89a85a3878'
 $expectedMm='d3f7c8973feff37d512ba92baf42d40ce8a2626fe38fdf17e7da10db320bb36f'
 $payload=@(
+    @{Path='Standard/boot.sh';Hash='df25924d9ba87899cf1951294b5d37f5c1f921c7c5dc5d8aac151ac9f8c974e1'}
+    @{Path='Standard/restart.sh';Hash='78cb58a0a57240b4b2b53f6553c36fececb9d5710569e6e8141d74c2cc40d14a'}
     @{Path='Standard/librghook-most.so';Hash='1b82ad7dae0e27bf347c5755db5c368dade5d0ad62f3857a7b14e6b5dcdb7b49'}
-    @{Path='carplay-advanced.sh';Hash='e12c369d45956c45e1416ed722340ccd26278a0d1a7701d6de309325e6b25658'}
+    @{Path='carplay-advanced.sh';Hash='56f2a593d38e4dd4c70497e0f3798d3d563d2d92116440355ff4ab690c0388bc'}
     @{Path='V6F1/CarPlayMenu-hud.xml';Hash='6f693a3d369bca613d91f33407d01ed88832e00153184754142fdcac61d6c84e'}
     @{Path='V6F1/CarPlayMenu.manifest';Hash='b9d9efc471b7ccd81043dc34a0a27d83e2a9493727f2f849f5a30dfb4833e4f0'}
     @{Path='V6F1/CarPlayMenu_ALL_Images.zip';Hash='b5dd88877cfa1d7858c02537d835fb6f804285d731bee17c739df407dcaa89fd'}
     @{Path='V6F1/CarPlayMenu_ALL_Texts.zip';Hash='06e81019fcf30ccab1ca2782d4fcf12807259c473872183a52cb626c9f165f79'}
-    @{Path='V6F1/boot.sh';Hash='df25924d9ba87899cf1951294b5d37f5c1f921c7c5dc5d8aac151ac9f8c974e1'}
+    @{Path='V6F1/boot.sh';Hash='10eea42fad86167d9feff34361ddb0cc92f78f87f1799670f71ddba48f8336f0'}
     @{Path='V6F1/libCarPlayMenu-hud.so';Hash='5806c586208026ec3c3ce490f7062956ffde60b2d0a729b25ef7adf0d38af9be'}
     @{Path='V6F1/libcpprobe.so';Hash='82c426676b5f7ea949214905f756dc8615bb3638ba0e89e6b4ba94d2646f581f'}
     @{Path='V6F1/libcpreboot.so';Hash='e850c18e81fd982800a4400f0482a43ef3d4b512752e1e46241c37b5e4d93dbe'}
@@ -56,12 +58,12 @@ $payload=@(
     @{Path='V6F1/librghook-kombi.so';Hash='f2c425ab6ef9f8fe0d482c9843a8fb18f339ff3dd34e7262c9425fb7eff93fca'}
     @{Path='V6F1/librghook-most.so';Hash='f55adbd82d44a508f1b06866ffae80927afbbbb5cc6bab7440e6bd590c1280f2'}
     @{Path='V6F1/librghook.so';Hash='1815b074a305973b66ffbcfafb04392653325daa9f782b1257e9579c0058159f'}
-    @{Path='V6F1/restart.sh';Hash='78cb58a0a57240b4b2b53f6553c36fececb9d5710569e6e8141d74c2cc40d14a'}
+    @{Path='V6F1/restart.sh';Hash='ae4865b801eb3cdfae74c5a9d947bd8f4a8fa7dda2800bc267f16c275f5b6d5a'}
     @{Path='V6E9/CarPlayMenu-hud.xml';Hash='6f693a3d369bca613d91f33407d01ed88832e00153184754142fdcac61d6c84e'}
     @{Path='V6E9/CarPlayMenu.manifest';Hash='b9d9efc471b7ccd81043dc34a0a27d83e2a9493727f2f849f5a30dfb4833e4f0'}
     @{Path='V6E9/CarPlayMenu_ALL_Images.zip';Hash='b5dd88877cfa1d7858c02537d835fb6f804285d731bee17c739df407dcaa89fd'}
     @{Path='V6E9/CarPlayMenu_ALL_Texts.zip';Hash='06e81019fcf30ccab1ca2782d4fcf12807259c473872183a52cb626c9f165f79'}
-    @{Path='V6E9/boot.sh';Hash='df25924d9ba87899cf1951294b5d37f5c1f921c7c5dc5d8aac151ac9f8c974e1'}
+    @{Path='V6E9/boot.sh';Hash='10eea42fad86167d9feff34361ddb0cc92f78f87f1799670f71ddba48f8336f0'}
     @{Path='V6E9/libCarPlayMenu-hud.so';Hash='5806c586208026ec3c3ce490f7062956ffde60b2d0a729b25ef7adf0d38af9be'}
     @{Path='V6E9/libcpprobe.so';Hash='82c426676b5f7ea949214905f756dc8615bb3638ba0e89e6b4ba94d2646f581f'}
     @{Path='V6E9/libcpreboot.so';Hash='e850c18e81fd982800a4400f0482a43ef3d4b512752e1e46241c37b5e4d93dbe'}
@@ -69,7 +71,7 @@ $payload=@(
     @{Path='V6E9/librghook-kombi.so';Hash='f2c425ab6ef9f8fe0d482c9843a8fb18f339ff3dd34e7262c9425fb7eff93fca'}
     @{Path='V6E9/librghook-most.so';Hash='17d20ef922fb4fef727d5fa71abd6021de9a1e7a19fa2601f0e08c81fff24aea'}
     @{Path='V6E9/librghook.so';Hash='1815b074a305973b66ffbcfafb04392653325daa9f782b1257e9579c0058159f'}
-    @{Path='V6E9/restart.sh';Hash='78cb58a0a57240b4b2b53f6553c36fececb9d5710569e6e8141d74c2cc40d14a'}
+    @{Path='V6E9/restart.sh';Hash='ae4865b801eb3cdfae74c5a9d947bd8f4a8fa7dda2800bc267f16c275f5b6d5a'}
 )
 function Get-F15Digest($Path) { (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash }
 function Test-F15Files {
@@ -206,7 +208,7 @@ function Install-F15([string]$Version,[bool]$Apply) {
     $copy=Join-Path $dir 'readback.tmp'
     $parts=@($payload | Where-Object { $_.Path -like "$Version/*" -or $_.Path -eq 'carplay-advanced.sh' })
     if ($script:profile -notin @('6wa','6wa_nohud')){
-        $parts=@($parts | Where-Object {$_.Path -notlike '*/librghook-most.so'}) + @($payload | Where-Object {$_.Path -eq $script:renderer})
+        $parts=@($parts | Where-Object {$_.Path -notmatch '/(librghook-most\.so|boot\.sh|restart\.sh)$'}) + @($payload | Where-Object {$_.Path -like 'Standard/*'})
     }
     if ($parts.Count -ne 14){throw 'Wrong HUD payload count'}
     $pack=[IO.File]::Open($upload,'CreateNew','Write')

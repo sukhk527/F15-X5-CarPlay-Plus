@@ -442,7 +442,7 @@ restart_unit() {
     if command -v sync >/dev/null 2>&1; then
         sync || { say 'Final sync failed. Restart skipped; reboot manually after inspection.'; exit 3; }
     fi
-    if [ -f "$PLUGIN/hud_only" ] && [ -d "$SETTINGS" ]; then
+    if [ -f "$PLUGIN/hud_only" ] && [ -d "$SETTINGS" ] && grep -q restart_asked "$PLUGIN/boot.sh"; then
         echo 1 > "$SETTINGS/restart_asked" || :
     fi
     if [ -n "$ONOFF" ]; then
@@ -667,6 +667,9 @@ if [ "$(uname -s)" != QNX ]; then
             cp "$SRC/$item" "$WORK/profile/$item" || die 'Cannot stage profile files'
         done
         cp "$standard" "$WORK/profile/librghook-most.so" || die 'Cannot select renderer'
+        for item in boot.sh restart.sh; do
+            cp "$HERE/F15-PowerShell/Standard/$item" "$WORK/profile/$item" || die "Cannot select standard $item"
+        done
         SRC=$WORK/profile
     fi
     step "Connecting to $SSH_HOST"
@@ -2067,7 +2070,7 @@ if [ "$ACTION" = install ]; then
     chmod 755 "$BACKUP/staged-plugin"
     for item in $LIBS; do chmod 755 "$BACKUP/staged-plugin/$item"; done
     if [ "$MODE" = hud ]; then
-        # hud_only enables the startup watcher on cars without menu support.
+        # only standard profiles include the HUD startup watcher.
         mv "$BACKUP/staged-plugin/libCarPlayMenu-hud.so" "$BACKUP/staged-plugin/libCarPlayMenu.so" || die 'Cannot stage the HUD-only menu.'
         mv "$BACKUP/staged-plugin/CarPlayMenu-hud.xml" "$BACKUP/staged-plugin/CarPlayMenu.xml" || die 'Cannot stage the HUD-only menu.'
         echo 1 > "$BACKUP/staged-plugin/hud_only" || die 'Cannot stage the HUD-only marker.'

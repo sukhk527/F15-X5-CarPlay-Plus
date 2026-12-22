@@ -1,7 +1,7 @@
 # Guided setup v1.1.0-beta.7
 
 Beta.7 recognizes standard base and 6WB logs alongside tagged 6WA logs.
-Capture works without reinstalling. The 6WB text fix and startup guard require installation. See docs/setup/Upstream-beta7.md.
+Capture works without reinstalling. The startup guard applies only to base and 6WB. The confirmed F15 6WA + HUD payload remains V6F1 without this guard. No reinstall is needed for 6WA. See docs/setup/Upstream-beta7.md.
 
 Answer two questions using your vehicle equipment list.
 

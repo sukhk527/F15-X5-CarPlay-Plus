@@ -18,7 +18,7 @@ The BMW F16 X6 with the same NBT Evo and 6WA setup should also work, but compati
 
 Try **1 → 2 → 1** for an F15 with a 6WA cluster and factory HUD. The first choice starts setup, the second selects the cluster, and the third confirms the windshield HUD.
 
-> **Already running v1.0.0 on 6WA?** The new startup guard requires an update on the car. The 6WA graphics are unchanged. Both launchers have been tested in simulation. Only 6WA with factory HUD has been road-tested. Windows first installation needs validation on a clean head unit.
+> **Already running v1.0.0 on 6WA?** Keep your existing installation. Both 6WA choices retain the original V6F1 files, including the original startup scripts without the newer boot-loop guard. Only the F15 with 6WA and factory HUD is confirmed. Both launchers have been tested in simulation. Only 6WA with factory HUD has been road-tested. Windows first installation needs validation on a clean head unit.
 
 ## What it does
 

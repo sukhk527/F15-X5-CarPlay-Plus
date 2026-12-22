@@ -9,7 +9,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-BOOT = Path(__file__).resolve().parents[1] / 'plugin/boot.sh'
+BOOT = Path(__file__).resolve().parents[1] / 'F15-PowerShell/Standard/boot.sh'
 KSH = shutil.which('ksh')
 
 
