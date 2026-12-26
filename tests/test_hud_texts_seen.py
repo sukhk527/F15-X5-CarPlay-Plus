@@ -7,6 +7,7 @@ stubbed:
     the middle one is also the one updated most and our own texts were refused;
   * kept in hud_texts_seen and used at the next start (textOverride) when no set-up map and no hud_text_handles decide;
   * never on a 6WB, never over hud_text_handles, never without a refusal of ours, never with more than three text handles."""
+import os
 import shutil
 import subprocess
 import tempfile
@@ -26,7 +27,13 @@ int close(int);
 int unlink(const char *);
 int usleep(unsigned) { return 0; }
 }
+// The QNX write flags do not create files on a Linux or macOS host.
+static int host_open(const char *path, int flags, int mode = 0) {
+  return open(path, flags == 0x301 ? HOST_WCT : flags, mode);
+}
+#define open host_open
 #include "src/hud.h"
+#undef open
 using namespace hud;
 static void inject(unsigned char inst, unsigned short src, unsigned short dst, unsigned short fkt, unsigned char op,
                    const unsigned char *d, unsigned n) {
@@ -92,7 +99,7 @@ class HudTextsSeen(unittest.TestCase):
         cls.dir = Path(cls.tmp.name)
         (cls.dir / 'h.cpp').write_text(HARNESS)
         cls.exe = cls.dir / 'h'
-        subprocess.run(['clang++', '-std=c++11', '-w', '-DHUD_FAKE_CLOCK', '-DHUD_SWITCHES="%s/sw/"' % cls.dir,
+        subprocess.run(['clang++', '-std=c++11', '-w', '-DHUD_FAKE_CLOCK', '-DHOST_WCT=%d' % (os.O_WRONLY | os.O_CREAT | os.O_TRUNC), '-DHUD_SWITCHES="%s/sw/"' % cls.dir,
                         '-DHUD_PPS="%s/routeguidance"' % cls.dir, '-I', str(ROOT), '-I', str(ROOT / 'src'), '-o', str(cls.exe),
                         str(cls.dir / 'h.cpp')], check=True)
 

@@ -44,6 +44,7 @@ guard() {
 }
 if [ -f $PL/hud_only ]; then
   # HUD-only guard from st1ng/nbtevo-carplay-advanced v2.0.0-rc.1, scoped to this branch.
+# The legacy menu deletes boot_pending after 60 seconds. Only this watcher owns hud_boot_pending.
 glog() {
   log "$*"
   print -n -- "$* @ " >> $D/boot_guard.log           # the date after it, from date itself: $(...) needs a pipe, not there at boot
@@ -58,7 +59,7 @@ guard() {
   case "$n" in [0-9]|[0-9][0-9]) ;; *) n=0 ;; esac
   if [ -f $D/restart_asked ]; then
     n=0; glog "boot after a restart asked for (Restart to apply or the installer): not a failed boot"
-  elif [ -f $D/boot_pending ]; then
+  elif [ -f $D/hud_boot_pending ]; then
     n=$((n + 1)); glog "the last boot was not counted as good: the HMI did not run its time (failed boots in a row: $n)"
   else
     [ "$n" != 0 ] && glog "the last boot was good: count back to 0"
@@ -67,15 +68,16 @@ guard() {
   rm -f $D/restart_asked
   if [ $n -ge 3 ]; then
     if [ ! -f $D/safe_mode ]; then
-      echo 1 > $D/safe_mode && glog "SAFE MODE: $n failed boots in a row; the switches are not applied until Restart to apply or the installer's safe-off"
+      echo 1 > $D/safe_mode || { log "cannot save safe mode: no links"; exit 1; }
+      glog "SAFE MODE: $n failed boots in a row; the switches are not applied while safe mode is set"
     else
       glog "still failing in safe mode ($n boots in a row); the plugin stays enabled"
     fi
     n=0
   fi
-  echo $n > $D/boot_strikes
-  rm -f $D/boot_pending
-  [ -f $PL/CarPlayMenu.manifest ] && echo 1 > $D/boot_pending
+  echo $n > $D/boot_strikes || { log "cannot save boot count: no links"; exit 1; }
+  [ -f $PL/CarPlayMenu.manifest ] || { log "missing manifest: no links"; exit 1; }
+  echo 1 > $D/hud_boot_pending || { log "cannot record startup: no links"; exit 1; }
 }
 # hmi_pid: HmiMain3D's process id in $P, empty when it does not run (pidin's lines "<pid> <tid> <name> ..."; a file, not a pipe)
 hmi_pid() {
@@ -83,15 +85,15 @@ hmi_pid() {
   while read -r a b c; do case "$c" in *HmiMain3D*) P=$a; break ;; esac; done < ${LOG%/*}/carplaymenu-guard
 }
 HSTABLE=${CPM_HUD_STABLE_S:-120}; HSTEP=${CPM_HUD_STEP_S:-10}; HGIVEUP=${CPM_HUD_GIVEUP_S:-900}   # CPM_HUD_*: tests only
-# watch (turn-by-turn install): boot_pending goes once the HMI has run $HSTABLE s with one process id; a new id starts the count
+# watch (turn-by-turn install): hud_boot_pending goes once the HMI has run $HSTABLE s with one process id; a new id starts the count
 # again. Not within $HGIVEUP s: the boot stays marked (an HMI that keeps crashing counts as a failed boot too).
 watch() {
   last=; t=0; s=0
-  while [ -f $D/boot_pending ]; do
+  while [ -f $D/hud_boot_pending ]; do
     hmi_pid
     if [ -n "$P" ] && [ "$P" = "$last" ]; then t=$((t + HSTEP)); else t=0; last=$P; fi
     if [ -n "$P" ] && [ $t -ge $HSTABLE ]; then
-      rm -f $D/boot_pending
+      rm -f $D/hud_boot_pending
       log "boot guard: the HMI ran $HSTABLE s, this boot counts as good"
       break
     fi
@@ -108,7 +110,7 @@ else
   guard
   # the turn-by-turn install: this script decides when the boot was good (the menu may never start); in the background, so the
   # HMI's start is not held up
-  if [ -f $PL/hud_only ] && [ -f $D/boot_pending ]; then
+  if [ -f $PL/hud_only ] && [ -f $D/hud_boot_pending ]; then
     log "boot guard (turn-by-turn install): a good boot once the HMI runs $HSTABLE s"
     watch < /dev/null > /dev/null 2>&1 &
   fi

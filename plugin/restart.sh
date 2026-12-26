@@ -18,6 +18,7 @@ if [ -e /dev/starter ]; then
   sleep 1                                          # let the plugin's handler return first
   if [ -f $P/libcpreboot.so ]; then
     log "rebooting the head unit (the links are made again by boot.sh at boot)"
+    if [ -f "$P/hud_only" ]; then echo 1 > /var/opt/hmi/data/rw/carplaymenu/restart_asked || :; fi
     LD_PRELOAD=$P/libcpreboot.so /bin/cat < /dev/null
     log "reboot failed (libcpreboot.so returned)"
   else

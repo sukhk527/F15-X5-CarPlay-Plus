@@ -2,27 +2,39 @@
 $ErrorActionPreference='Stop'
 $engine=Join-Path $PSScriptRoot 'F15-PowerShell/F15.ps1'
 Write-Host @'
-BMW F15 X5 CarPlay Plus   |   Guided setup v1.1.0-beta.7
-6WA or experimental 6WB/base, iDrive 6 2403A only. Read START-HERE.txt first.
-First installation on Windows is experimental.
+BMW F15 X5 CarPlay Plus   |   Guided setup v1.1.0
+Read START-HERE.txt first. Windows requires iDrive 6 2403A.
+Road-tested on 6WA without windshield HUD. First installs, factory HUD,
+base and 6WB configurations remain experimental.
 
-  1   First install         Check stock files, back up and preview
-  2   Read car settings
-  3   Resume calibration    Only after successful installation
-  4   Verify offline        No car needed
-  5   6WB windshield only   No cluster copy
-  0   Exit
+  1   First Installation            Check stock files and preview
+  2   Vehicle Status                Check settings and startup
+  3   Upgrade                       Preview or update an installation
+  4   Verify Package                Check files offline
+  5   Windshield HUD Only           6WB with factory HUD only
+  6   Recovery                      Request safe mode on next startup
+  7   FSC Backup                    Save both raw stores privately
+  8   Complete Interrupted Setup    Finish calibration after install
+  0   Exit                          Close setup
 
-First installation pauses after the dry run. Press Enter there to cancel
-or type YES to install. You may be prompted for SSH several times.
+Review the dry run before installing. YES proceeds, Enter cancels.
+Typical SSH logins per installation: Windows 2, macOS 1.
 '@
-$actions=@('exit','first','check','resume','verify')
-$key=Read-Host 'Select 0-5'
-if($key -notmatch '^[1-5]$'){return}
-if($key -eq '5'){
-    $key=Read-Host 'Windshield only. 1 First install   3 Resume'
-    if($key -notmatch '^[13]$'){return}
-    & $engine -Action $actions[[int]$key] -WindshieldOnly
+$actions=@('exit','first','check','exit','verify','exit','safe','fsc','resume')
+$key=Read-Host 'Select 0-8'
+if($key -notmatch '^[1-8]$'){return}
+$only=$key -eq '5'
+if($only){
+    $key=Read-Host '6WB windshield only. 1 First install   3 Upgrade   8 Complete Interrupted Setup'
+    if($key -notmatch '^[138]$'){return}
+}
+if($key -eq '3'){
+    Write-Host 'Use the actual equipment choices for an existing MOST installation.'
+    Write-Host '1 stages a temporary copy for a dry run only. No activation or restart.'
+    Write-Host '2 repeats checks and asks for confirmation before installing.'
+    $step=Read-Host '1 Dry run only   2 Upgrade   0 Cancel'
+    if($step -eq '1'){& $engine -Action dryrun -GuardUpgrade -WindshieldOnly:$only}
+    if($step -eq '2'){& $engine -Action install -GuardUpgrade -WindshieldOnly:$only}
     return
 }
-& $engine -Action $actions[[int]$key]
+& $engine -Action $actions[[int]$key] -WindshieldOnly:$only

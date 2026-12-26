@@ -12,3 +12,9 @@ F15-PS*/
 *.mov
 *.MOV
 sloginfo*
+
+F15-FSC-Backups/
+pers_NBTCarHUSwt
+SWT
+*.fsc
+*.FSC

@@ -1,11 +1,11 @@
 #!/bin/sh
 set -eu
 umask 077
-d="$HOME/Desktop/F15-HUD-V6F1-Logs"
+d="$HOME/Desktop/F15-HUD-Logs"
 mkdir -p "$d"
 case ${1:-drive} in bmw|carplay|drive) ;; *) echo "Use bmw or carplay"; exit 1;; esac
 f=$(mktemp "$d/${1:-drive}-$(date +%Y%m%d-%H%M%S)-XXXXXX")
-ssh -T -o HostKeyAlgorithms=+ssh-rsa -o MACs=+hmac-sha1 root@169.254.199.99 'echo --- SETTINGS ---; for f in hud_f15_profile hud_car cluster hud_guidance hud_debug debug_log hud_inst hud_layout hud_box hud_text_handles hud_handles hud_street_width hud_street_format hud_street_format_seen safe_mode boot_strikes boot_pending; do echo -n $f=; on -f hu-omap cat /var/opt/hmi/data/rw/carplaymenu/$f 2>/dev/null || echo unset; echo; done; echo --- PREVIOUS ---; on -f hu-omap cat /var/iap/rghook.log.prev 2>/dev/null || :
+ssh -T -o HostKeyAlgorithms=+ssh-rsa -o MACs=+hmac-sha1 root@169.254.199.99 'echo --- SETTINGS ---; for f in hud_f15_profile hud_car cluster hud_guidance hud_debug debug_log hud_inst hud_layout hud_box hud_text_handles hud_handles hud_street_width hud_street_format hud_street_format_seen safe_mode boot_strikes boot_pending hud_boot_pending; do echo -n $f=; on -f hu-omap cat /var/opt/hmi/data/rw/carplaymenu/$f 2>/dev/null || echo unset; echo; done; echo --- BOOT-GUARD ---; on -f hu-omap cat /var/opt/hmi/data/rw/carplaymenu/boot_guard.log.old 2>/dev/null || :; on -f hu-omap cat /var/opt/hmi/data/rw/carplaymenu/boot_guard.log 2>/dev/null || :; echo; echo --- PREVIOUS ---; on -f hu-omap cat /var/iap/rghook.log.prev 2>/dev/null || :
 echo
 echo "--- CURRENT ---"
 on -f hu-omap cat /var/iap/rghook.log' > "$f" || { echo "SSH failed. Partial capture at $f"; exit 1; }

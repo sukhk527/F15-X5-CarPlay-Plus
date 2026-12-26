@@ -9,6 +9,6 @@ The standard MOST library for base and 6WB is the exact [v1.5.5 upstream binary]
 
 Both capture tools read selected settings and guard state before copying the previous and current raw log. Settings describe capture time. Counts only cover the current log. Missing values can indicate unreadable settings. Save separate BMW and CarPlay captures while parked, before disconnecting. Never publish raw logs.
 
-Only base and 6WB receive the new startup protection. Both 6WA options retain the v1.0.0 startup scripts, which lack the HUD boot-loop guard. See [upstream warning](https://github.com/st1ng/nbtevo-carplay-advanced/releases/tag/v2.0.0-rc.1).
+All beta.8 guided profiles use the same startup guard. The HUD-only watcher owns hud_boot_pending so the legacy menu cannot mark a boot successful after only one minute.
 
 The guidance-only startup watcher and tests are adapted from [upstream 2.0.0-rc.1](https://github.com/st1ng/nbtevo-carplay-advanced/tree/3351152ff998bb1462a4e81aaaca3c0340f02262). After three consecutive uncleared boot markers the next boot enters safe mode and skips wrapper links. Short power cycles can also count. If safe_mode=1, stop testing, retain backups and inspect boot_guard.log before reinstalling. This is a scoped backport, not the full upstream 2.0 release.

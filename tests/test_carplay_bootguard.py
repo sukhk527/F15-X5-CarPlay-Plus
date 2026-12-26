@@ -123,22 +123,29 @@ class BootGuard(unittest.TestCase):
             time.sleep(0.2)
         self.fail('not in the log: ' + text)
 
+    def test_hud_only_menu_cannot_clear_watcher(self):
+        (self.pl / 'hud_only').touch()
+        self.boot(good=True)
+        self.assertTrue((self.d / 'hud_boot_pending').exists())
+        self.boot()
+        self.assertEqual(self.strikes(), 1)
+
     def test_hud_only_good_boot_by_its_own_watcher(self):
-        # the turn-by-turn install: the menu may never start, so boot.sh's watcher deletes boot_pending once the HMI ran long enough
+        # the turn-by-turn install: the menu may never start, so boot.sh's watcher deletes hud_boot_pending once the HMI ran long enough
         (self.pl / 'hud_only').write_text('1')
         self.boot()
-        self.assertTrue((self.d / 'boot_pending').exists())
+        self.assertTrue((self.d / 'hud_boot_pending').exists())
         self.assertIn('a good boot once the HMI runs 2 s', self.log.read_text())
         (self.tmp / 'hmi_up').write_text('777\n')
         self.wait_for('the HMI ran 2 s, this boot counts as good')
-        self.assertFalse((self.d / 'boot_pending').exists())
+        self.assertFalse((self.d / 'hud_boot_pending').exists())
         (self.tmp / 'hmi_up').unlink()      # the next boot: the HMI not up yet
         self.boot()
         self.assertEqual(self.strikes(), 0)
         self.assertFalse(self.safe())
 
     def test_hud_only_three_failed_boots_safe_mode(self):
-        # the HMI never runs (a watchdog reset before it, every time): boot_pending stays, three in a row -> safe mode, no links
+        # the HMI never runs (a watchdog reset before it, every time): hud_boot_pending stays, three in a row -> safe mode, no links
         (self.pl / 'hud_only').write_text('1')
         for i in range(3):
             self.boot()
@@ -156,7 +163,7 @@ class BootGuard(unittest.TestCase):
         self.boot()
         (self.tmp / 'hmi_up').write_text('crash\n')
         self.wait_for('did not run 2 s in 5 s: this boot stays marked')
-        self.assertTrue((self.d / 'boot_pending').exists())
+        self.assertTrue((self.d / 'hud_boot_pending').exists())
         (self.tmp / 'hmi_up').unlink()
         self.boot()
         self.assertEqual(self.strikes(), 1)

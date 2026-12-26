@@ -1,35 +1,24 @@
-# Guided setup v1.1.0-beta.7
+# BMW F15 X5 CarPlay Plus v1.1.0
 
-Beta.7 recognizes standard base and 6WB logs alongside tagged 6WA logs.
-Capture works without reinstalling. The startup guard applies only to base and 6WB. The confirmed F15 6WA + HUD payload remains V6F1 without this guard. No reinstall is needed for 6WA. See docs/setup/Upstream-beta7.md.
+[Download the Windows and macOS setup ZIP](https://github.com/sukhk527/F15-X5-CarPlay-Plus/releases/download/v1.1.0/CarPlayPlus-Setup-v1.1.0.zip) · [Installation and recovery](https://github.com/sukhk527/F15-X5-CarPlay-Plus/blob/v1.1.0/README.md)
 
-Answer two questions using your vehicle equipment list.
+This stable release adds verified raw FSC snapshots, startup monitoring for the 6WA guidance installation and a recovery menu. The navigation renderer remains unchanged from the tested installation.
 
-1. Select your cluster (1 Base, 2 6WA, 3 6WB).
-2. Select factory windshield HUD (1 Yes, 2 No). Choose Yes even if switched off.
+- Extract the whole ZIP. Open Start-Windows.cmd or Start-Mac.command. Choose 4 to verify offline and 2 to inspect the vehicle.
+- Existing users can preview an upgrade with 3 → 1. Choose 3 → 2 to upgrade after reviewing the plan and securing independent FSC and coding backups. Downloading the package alone does not enable the watcher.
+- Option 7 saves two raw stores without installing. Guided installations also compare two reads of each store before staging. Keep backups private. Raw snapshots cannot be imported directly into E-Sys. Restoration remains unproven. BimmerCode backs up coding only.
+- The watcher checks for 120 seconds of stable HMI operation. Option 6 requests safe mode at next startup. Automatic recovery after repeated failures has not been validated in a car.
 
-6WA uses custom graphics and automatic terminal routing. Only 6WA with
-factory HUD has been road tested. 6WB with HUD defaults to both displays.
-Without HUD, 6WB uses cluster guidance. Base uses automatic detection
-without HUD and analog HUD routing with HUD.
+### Test coverage
 
-For 6WB windshield guidance alone, select the 6WB windshield-only option from
-the main menu (option 5 on either platform), then confirm 6WB and HUD. Use the same
-mode on resume or upgrade. Conflicting saved profiles or manual hud_inst
-overrides stop installation. HUD-only installation means guidance without
-an HMI patch and does not require a windshield display.
+The F15 X5 reference car has iDrive 6 2403A and 6WA **without** a factory windshield HUD. The Windows upgrade and profile correction succeeded. Both platforms passed status and upgrade preview checks and produced identical raw FSC backup hashes. A normal startup cleared the pending flag.
 
-Base and 6WB profiles are experimental. They use the unchanged upstream MOST renderer
-from commit f700dea235f363228d11362765a719434bff2965 (v1.5.5). Custom 6WA graphics,
-motion controls and enhanced logging do not apply. Base has no dedicated
-renderer. A compatible MOST HUDTerminal is required and some cars may show
-nothing. Check native BMW guidance first. A successful install only confirms
-software placement. Stop if the selected profile differs from the dry run.
-Use the same selection for upgrades and resume. Never force a profile change.
+Clean installs on both platforms and a full macOS upgrade still need vehicle testing. Base, 6WB, windshield HUD output and F16 compatibility remain unconfirmed. Use stable vehicle power and keep ENET connected. Stop if the profile or firmware does not match.
 
-# BMW F15 X5 CarPlay Plus · v1.1.0-beta.1
+## Earlier releases
 
-This prerelease adds guided setup for Windows and macOS. The navigation plugin is unchanged from v1.0.0 (V6F1). If it already works in your car, no reinstall is needed.
+
+The first guided setup prerelease added guided setup for Windows and macOS. The navigation plugin is unchanged from v1.0.0. If it already works in your car, no reinstall is needed.
 
 Download **CarPlayPlus-Setup-v1.1.0-beta.1.zip** under Assets, extract the entire folder and read START-HERE.txt. Double-click **Start-Windows.cmd** or **Start-Mac.command**. Choose **4** for an offline file check.
 
@@ -41,7 +30,7 @@ Download **CarPlayPlus-Setup-v1.1.0-beta.1.zip** under Assets, extract the entir
 
 # BMW F15 X5 CarPlay Plus • v1.0.0
 
-First public release for NBT Evo and the 6WA cluster. Includes adaptive maneuver and lane graphics, junctions, an enlarged countdown bar and experimental GPS marker tilt. The internal build ID is V6F1. If you already installed beta 2, you do not need to reinstall.
+First public release for NBT Evo and the 6WA cluster. Includes adaptive maneuver and lane graphics, junctions, an enlarged countdown bar and experimental GPS marker tilt. If you already installed beta 2, you do not need to reinstall.
 
 **Compatibility** — Road-tested on an F15 X5 with 6WA and iDrive 6. The F16 X6 is included on the basis of shared 6WA hardware and awaits independent confirmation. Verify the head unit, cluster and HUD configuration. 6WB and base clusters remain untested on both models.
 
@@ -73,7 +62,7 @@ On macOS or Linux in this folder run each step separately. Stop on errors.
 
 Reconnect CarPlay. The new hud_e7_tilt setting defaults on when absent and
 ignores the old hud_e_tilt value. If lower or legacy modes are saved, return
-to adaptive mode. The commands below assume hud_v6a is unset or off.
+to adaptive mode. The commands below assume default layout settings.
 
     sh layout.sh tilt
 
@@ -92,7 +81,7 @@ Reinstall the last known-good version to revert. Auto alone disables rotation.
 
 ## Offline checks
 Run gcc tests/tilt.c -o /tmp/tilt-test && /tmp/tilt-test </dev/null
-and python3 tests/check_v6d.py. See build.sh for the ARM build.
+and the layout tests. See build.sh for the ARM build.
 Before release report tested firmware, units, day/night contrast, recentering,
 lane transitions and failures. Do not claim compatibility with other cars.
 

@@ -1,12 +1,30 @@
-BMW F15 X5 CarPlay Plus | Guided setup v1.1.0-beta.7
+BMW F15 X5 CarPlay Plus | Guided setup v1.1.0
 
-Beta.7 recognizes standard base and 6WB logs alongside tagged 6WA logs.
-Capture works without reinstalling. The startup guard applies only to base and 6WB. The confirmed F15 6WA + HUD payload remains V6F1 without this guard. No reinstall is needed for 6WA. See docs/setup/Upstream-beta7.md.
+Choose 1 for a clean installation or 3 for an upgrade on Windows or Mac. For upgrades, choose 1 to preview only or 2 to back up, preview and confirm the update. Select the actual cluster and factory HUD equipment. Use 5 first for windshield-only mode. Stop on a mismatch or safe mode.
+
+macOS shares one SSH login across setup. Windows normally uses two logins, one for setup and one for the binary upload. Both launchers leave authentication to OpenSSH and store no passwords. If the connection drops, check status before retrying. After a normal sleep and wake cycle, allow three minutes for iDrive and select 2 on the main menu.
+
+BimmerCode can back up and restore ECU coding. It cannot export or restore FSC activations. If you only have a BimmerCode backup, cancel setup and export your FSCs separately with E-Sys or ask a BMW specialist.
+
+
+Restoring individual FSCs requires compatible files and a tool such as E-Sys. This installer cannot restore activations. Option 7 saves raw stores. E-Sys cannot import those files directly. Raw restoration is unproven.
+
+Windows ENET connection. SSH binds to the active wired 169.254 address. If several are available, select the ENET adapter. Option 7 reads both FSC stores without installing. No route changes.
+
+Back up FSC activation codes and vehicle coding separately before installing. Use E-Sys (Expert Mode > FSC-Extended for FSCs) or a qualified BMW specialist. Keep backups private. Type yes only after securing your separate E-Sys exports and coding backups. Setup cannot verify those exports. Avoid repeated restarts.
+
+Option 7 takes a read-only snapshot of both raw FSC stores without installing. Guided installations also require a fresh verified snapshot before staging. Check F15-FSC-Backups in your home folder for COMPLETE.txt and keep the files private. Restore is unproven. This is not an individual code or certificate export. Read FSC-BACKUP.md.
+
+Beta.8 added the startup watcher to 6WA and isolates its 120-second stability check from the older menu timer on all guided profiles. The navigation binaries are unchanged. The reference X5 completed the 120-second startup check after upgrading. Recovery under failure conditions remains unproven.
+
+6WA without a windshield HUD: choose 3 then 1 for an upgrade preview, then 2 for 6WA and 2 for No. An older 6wa marker can change to 6wa_nohud only during a confirmed upgrade with matching MOST renderer and calibration. The preview leaves the marker unchanged. The renderer still uses hud_car=6wa and hud_box=40 20 140 120. The Windows upgrade applied this correction on the reference X5.
+
+Windows checks the installed renderer against the included current and previous 6WA files or the standard renderer for other profiles. Older profiles without an equipment marker are eligible only for the original 6WA with HUD calibration. Option 2 reads status. Option 6 followed by SAFE asks an installed HUD-only MOST plugin to skip its links on the next startup. It does not reboot or undo active links. If safe mode is set, stop testing, save logs and investigate. See README.md for recovery.
 F15 X5 | NBT Evo iDrive 6 | MOST
 
-This preview adds guided launchers and a new experimental first-time Windows
-path to the published plugin. The setup changes have only been simulated.
-For existing installations, use macOS to update the car.
+Windows upgrade tested on 6WA without HUD. Mac upgrade preview tested.
+Clean installs and full Mac upgrades still need vehicle testing.
+Use option 3 on either platform for compatible existing installations.
 
 BEFORE YOU START
 Answer two questions using your vehicle equipment list.
@@ -14,8 +32,8 @@ Answer two questions using your vehicle equipment list.
 1. Select your cluster (1 Base, 2 6WA, 3 6WB).
 2. Select factory windshield HUD (1 Yes, 2 No). Choose Yes even if switched off.
 
-6WA uses custom graphics and automatic terminal routing. Only 6WA with
-factory HUD has been road tested. 6WB with HUD defaults to both displays.
+6WA uses custom graphics and automatic terminal routing. Road-tested on 6WA without
+factory HUD. Factory HUD remains unconfirmed. 6WB with HUD defaults to both displays.
 Without HUD, 6WB uses cluster guidance. Base uses automatic detection
 without HUD and analog HUD routing with HUD.
 
@@ -51,7 +69,7 @@ No commands, permanent policy changes or administrator console required.
 4 verifies files offline. 2 reads current settings.
 1 starts a FIRST INSTALL on a clean reference unit only. It checks the HMI
 and original mm-ipod against the tested 2403A hashes and rejects prior files.
-Windows guided setup does not upgrade existing installations.
+Option 3 upgrades a matching existing installation.
 A partial or different setup needs manual review. Never delete files to
 force acceptance. Windows saves a snapshot in %USERPROFILE%\F15-HUD-Backups
 before staging. The snapshot contains numbered files and a manifest, not
@@ -59,7 +77,7 @@ a complete firmware image. Keep backups private.
 Choose your equipment. Review the dry run. Enter cancels at the
 install prompt. Type YES only to install. After the install the script checks
 the MOST library and fills missing calibration on a first install.
-3 resumes calibration after confirmed install success and library verification.
+8 (Complete Interrupted Setup) resumes calibration after confirmed install success and library verification.
 5 opens 6WB windshield-only setup.
 
 MAC
@@ -67,11 +85,11 @@ Extract with Archive Utility. Double-click Start-Mac.command in Finder.
 If macOS asks, review the download and use the normal macOS approval
 dialog or System Settings > Privacy & Security > Open Anyway only if you
 trust the source. Do not disable Gatekeeper. If unavailable, stop.
-Use 4 to verify offline, 2 for status and 1 to install or upgrade.
-The Mac path uses the repository's broader firmware checks. This preview
+Use 4 to verify offline, 2 for status and 1 to install or 3 to upgrade.
+The Mac path uses the repository's broader firmware checks. This release
 targets the same iDrive 6 2403A setup. Stop on unexpected firmware or plan.
 Choose your equipment. Review the dry run. Type YES to install and automatically fill
-missing calibration. Option 3 can resume calibration after success.
+missing calibration. Option 8 (Complete Interrupted Setup) can resume calibration after success.
 Preserve the BACKUP folder in CarPlayPlus.
 
 BOTH
@@ -79,8 +97,7 @@ Park, maintain stable power, finish coding, disconnect CarPlay and connect
 ENET. Verify the first SSH fingerprint against your own head unit. Stop if
 different. Password prompts can repeat. Dry runs may stage temporary files.
 Stop on failed checks, unexpected patches or unknown settings. Keep power
-and ENET connected through completion. Calibration checks the recorded profile and fills missing values for it. Conflicts stop the step. Review README
-section 5 for existing overrides. Calibration failure can leave an installed
+and ENET connected through completion. Calibration checks the recorded profile and fills missing values for it. Conflicts stop the step. Review README.md for existing overrides. Calibration failure can leave an installed
 plugin. Review logs and settings before trying again.
 Reconnect CarPlay only after verification. Test Apple Maps in Park and cancel
 guidance to check clearing. Restart iDrive for the optional BMW Apps menu.

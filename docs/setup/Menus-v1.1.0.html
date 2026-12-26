@@ -2,11 +2,11 @@
 <style>
 *{box-sizing:border-box}body{background:#edf2f8;color:#152235;font:16px system-ui;margin:0 auto;max-width:1380px;padding:5vw 4vw}small{font:bold 12px monospace;letter-spacing:2px;color:#2460af}h1{font-size:clamp(28px,4vw,52px);letter-spacing:-.05em;margin:10px 0}p{color:#465971;line-height:1.5}main{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin:32px 0}article{background:#0b1b33;color:#f4f7ff;border-radius:15px;overflow:hidden;box-shadow:0 15px 32px #15223520;--a:#81c7ff}article+article{background:#191b22;--a:#79e6c4}header{background:#ffffff10;padding:16px;font-size:14px;font-weight:600;text-align:center}i{float:left;color:var(--a);font-style:normal}article+article i{color:#ff665c;text-shadow:16px 0 #ffc249,32px 0 #39c85f}section{padding:24px;font:15px/1.5 ui-monospace,monospace}b{color:var(--a)}h2{font-size:18px;margin:12px 0}button{cursor:pointer;font:inherit;background:#ffffff08;color:inherit;border:1px solid #ffffff1c;text-align:left;padding:9px 12px;border-radius:7px;margin:3px 0;width:100%}button:hover,button:focus-visible{background:#ffffff18;border-color:var(--a)}button b{display:inline-block;min-width:30px}footer{margin-top:18px;color:#b5bfd2;font-size:13px}footer button{width:auto;margin-right:8px}pre{font:inherit;white-space:pre-wrap;color:#c6d1e4}aside{border-left:3px solid #2676cd;padding-left:15px;line-height:1.6}@media(max-width:900px){main{grid-template-columns:1fr}section{padding:16px}}
 body{max-width:1780px;padding:3vw}main{gap:20px}section{font-size:clamp(12px,.94vw,16px)}section.home{display:flex;flex-direction:column;gap:0}section.home pre{margin:0;line-height:1.6;min-height:1.6em}section.home button{white-space:pre-wrap;line-height:1.6;border:0;background:transparent;margin:0;padding:4px 0}section.home button:hover,section.home button:focus{background:#ffffff18}section.home button b{min-width:0}section.home .intro{min-height:7.5em}section.home .prompt{color:var(--a);margin-top:12px}section.home .prompt:after{content:' ▉'}article{display:flex;flex-direction:column}section.home{flex:1}section.home footer{margin-top:auto;padding-top:22px}header{font-size:16px}@media(max-width:1250px){main{grid-template-columns:1fr}section{font-size:14px}section.home .intro{min-height:0;margin-bottom:12px}}@media(max-width:700px){section.home button{white-space:normal}} </style>
-<small>BMW F15 X5  /  CARPLAY PLUS  ·  V1.1.0-BETA.7</small>
+<small>BMW F15 X5  /  CARPLAY PLUS  ·  V1.1.0</small>
 <h1>Installer main menus</h1>
-<p>Click a numbered line to try either setup offline. Windows setup is for first installs. macOS also supports upgrades.</p>
+<p>Click a numbered line to try either setup offline. Both platforms support first installs and upgrades.</p>
 <main><article><header><i>⊞</i> Windows PowerShell · Start-Windows.cmd</header><section></section></article><article><header><i>●</i> macOS Terminal · Start-Mac.command</header><section></section></article></main>
-<aside><strong>Try your X5</strong> &nbsp; Choose 1 for installation, 2 for 6WA and 1 for factory HUD. Only this configuration has been road-tested. Base clusters require a compatible MOST display.</aside>
+<aside><strong>Try your X5</strong> &nbsp; Choose 1 for installation, 2 for 6WA and 2 for no windshield HUD. This is the road-tested configuration. Base clusters require a compatible MOST display.</aside>
 <script>
 document.querySelectorAll('section').forEach((el,mac)=>{
 let stack=[]
@@ -19,19 +19,42 @@ function btn(key,label,next,patch={}){let n=document.createElement('button');n.i
 function list(items,cb){items.forEach((t,i)=>{if(t)cb(i+1,t)})}
 el.className=screen==='menu'?'home':''
 if(screen==='menu'){
-const rows=["BMW F15 X5 CarPlay Plus   |   Guided setup v1.1.0-beta.7\n6WA or experimental 6WB/base, iDrive 6 2403A only. Read START-HERE.txt first.\nFirst installation on Windows is experimental.\n\n  1   First install         Check stock files, back up and preview\n  2   Read car settings\n  3   Resume calibration    Only after successful installation\n  4   Verify offline        No car needed\n  5   6WB windshield only   No cluster copy\n  0   Exit\n\nFirst installation pauses after the dry run. Press Enter there to cancel\nor type YES to install. You may be prompted for SSH several times.\nSelect 0-5:", "BMW F15 X5 CarPlay Plus   |   Guided setup v1.1.0-beta.7\nRead START-HERE.txt first. Confirm F15, NBT Evo iDrive 6 and cluster type.\nOnly 6WA with factory HUD has been road-tested.\n\n  1   Install or upgrade    Review a dry run before installing\n  2   Status                Check the current head unit installation\n  3   Resume calibration    Fill missing settings after a successful install\n  4   Verify offline        Check package files without connecting to the car\n  5   6WB windshield only   Show guidance on the HUD alone\n  0   Exit                  Close setup without making changes\n\nAfter the dry run, press Enter to cancel or type YES to install.\nYou may be prompted for SSH several times.\nSelect 0-5:"][mac].split('\n')
+const rows=["BMW F15 X5 CarPlay Plus   |   Guided setup v1.1.0\nRead START-HERE.txt first. Windows requires iDrive 6 2403A.\nRoad-tested on 6WA without windshield HUD. First installs, factory HUD,\nbase and 6WB configurations remain experimental.\n\n  1   First Installation            Check stock files and preview\n  2   Vehicle Status                Check settings and startup\n  3   Upgrade                       Preview or update an installation\n  4   Verify Package                Check files offline\n  5   Windshield HUD Only           6WB with factory HUD only\n  6   Recovery                      Request safe mode on next startup\n  7   FSC Backup                    Save both raw stores privately\n  8   Complete Interrupted Setup    Finish calibration after install\n  0   Exit                          Close setup\n\nReview the dry run before installing. YES proceeds, Enter cancels.\nTypical SSH logins per installation: Windows 2, macOS 1.\nSelect 0-8:", "BMW F15 X5 CarPlay Plus   |   Guided setup v1.1.0\nRead START-HERE.txt first. Windows requires iDrive 6 2403A.\nRoad-tested on 6WA without windshield HUD. First installs, factory HUD,\nbase and 6WB configurations remain experimental.\n\n  1   First Installation            Check stock files and preview\n  2   Vehicle Status                Check settings and startup\n  3   Upgrade                       Preview or update an installation\n  4   Verify Package                Check files offline\n  5   Windshield HUD Only           6WB with factory HUD only\n  6   Recovery                      Request safe mode on next startup\n  7   FSC Backup                    Save both raw stores privately\n  8   Complete Interrupted Setup    Finish calibration after install\n  0   Exit                          Close setup\n\nReview the dry run before installing. YES proceeds, Enter cancels.\nTypical SSH logins per installation: Windows 2, macOS 1.\nSelect 0-8:"][mac].split('\n')
 const top=document.createElement('div');top.className='intro';el.append(top)
 while(!/^ *1 /.test(rows[0])){line(rows.shift());top.append(el.lastChild)}
 for(const r of rows){
-const m=r.match(/^( *)([0-7]) (.*)$/)
+const m=r.match(/^( *)([0-8]) (.*)$/)
 if(!m){line(r);continue}
 const k=Number(m[2])
-btn(m[1]+k,m[3],k===0?'exit':k===5?'advanced':k===4?'verify':k===2?'status':'cluster',{action:k===3?'Resume calibration':m[3].trim()})
+btn(m[1]+k,m[3],k===3?'upgrade':k===7?'fsc':k===6?'safe':k===0?'exit':k===5?'advanced':k===4?'verify':k===2?'status':k===1?'confirm':'cluster',{action:k===8?'Complete Interrupted Setup':m[3].trim()})
 }
 el.lastChild.className='prompt'
+}else if(screen==='fsc'){
+line('Private FSC snapshot · example only','h2')
+line('Read pers_NBTCarHUSwt and SWT twice. Compare bytes and save SHA256SUMS. No installation or reboot. Restoring individual FSCs requires compatible files and a tool such as E-Sys. This installer cannot restore activations. Option 7 saves raw stores. E-Sys cannot import those files directly. Raw restoration is unproven.')
+}else if(screen==='safe'){
+line('Recovery · example only','h2')
+line('Read status first. SAFE requests safe mode at next startup. No reboot.')
+btn('SAFE','Simulate request','requested')
+btn('Enter','Cancel','exit')
+}else if(screen==='requested'){line('Safe mode requested for next startup. Save logs. No reboot issued.')
 }else if(screen==='advanced'){
 line('6WB · Windshield only','h2')
-list(['First install'+(mac?' or upgrade':''),'','Resume calibration'],(k,t)=>btn(k,t,'cluster',{adv:true,action:t}))
+btn('1','First install','confirm',{adv:true,action:'First install'})
+btn('3','Upgrade','upgrade',{adv:true,action:'Upgrade'})
+btn('8','Complete Interrupted Setup','cluster',{adv:true,action:'Complete Interrupted Setup'})
+}else if(screen==='upgrade'){
+line('Use the original equipment choices.')
+btn('1','Dry run only','cluster',{preview:true})
+btn('2','Upgrade','confirm')
+btn('0','Cancel','exit')
+}else if(screen==='confirm'){
+line('BimmerCode backs up coding only. If that is your only backup, cancel and export FSCs separately with E-Sys.')
+line('Have you completed a separate FSC backup and saved your coding for this car?','h2')
+line('Restoring individual FSCs requires compatible files and a tool such as E-Sys. This installer cannot restore activations. Option 7 saves raw stores. E-Sys cannot import those files directly. Raw restoration is unproven.')
+line('Type YES to confirm or N to cancel, then press Enter.')
+btn('YES','Confirm','cluster')
+btn('N','Cancel','exit')
 }else if(screen==='cluster'){
 line(action+(adv?' · Windshield only':''))
 line('Park with stable power, connect ENET, disconnect CarPlay and end coding.')
@@ -48,13 +71,14 @@ if(adv&&id==='hud_only'&&!(c==='6WB'&&h))line('Stopped. Windshield-only mode req
 else{
 line(c+(h?' + factory HUD':' without HUD'),'h2')
 line('Selected '+id+'\n'+(adv?'Windshield only':c==='6WA'?'Custom graphics · automatic routing':c==='6WB'?(h?'Cluster and windshield':'Cluster only'):(h?'Analog HUD routing':'Automatic display detection')))
-if(action.startsWith('Resume')){line('Only resume after successful installation. Conflicting values stop calibration.');btn(mac?'SET':'RESUME','Simulate calibration','done')}
+if(action.startsWith('Complete Interrupted Setup')){line('Only resume after successful installation. Conflicting values stop calibration.');btn('RESUME','Simulate calibration','done')}
 else{
+if(!data.preview)line('Both raw stores must verify before installation.')
 line('Sample dry run · '+action+'\n✓ iDrive 6 · HUD-only · MOST\n✓ Backup plan and available space\n✓ Profile settings compatible\nNo HMI patch.')
-btn('YES','Simulate installation','done')}
+if(!data.preview)btn('YES','Simulate installation','done')}
 btn('Enter','Cancel','exit')}
-}else if(screen==='verify')line(mac?'Package verified.':'Verified 30 local files for standard MOST, V6F1 and V6E9.')
-else if(screen==='status')line('Example vehicle · F15 X5\niDrive 6 · MOST\nhud_car = 6wa\nhud_box = 40 20 140 120')
+}else if(screen==='verify')line(mac?'Package verified.':'Verified 32 local files for standard MOST, Current and Previous.')
+else if(screen==='status')line("VEHICLE INFORMATION\n  Setup target          BMW F15 X5\n  Head unit software    NBT Evo / iDrive 6 / 2403A\n  Cluster (saved)       6WA\n  Windshield HUD (saved) No\n  Profile               6wa_nohud\n  Transport (saved)     MOST\nINSTALLATION STATUS\n  CarPlay Plus          Files present\n  Guidance setting      Enabled\n  Calibration           Matches (40 20 140 120)\n  Debug logging         Enabled\nSTARTUP PROTECTION\n  Boot guard            Watcher installed\n  Startup evidence      120 s success logged\n  Failed startup count  0\n  Safe mode             Flag absent\n  Overall status        CHECKS PASSED\n")
 else if(screen==='done')line('Simulation complete.\nKeep your backup. Reconnect CarPlay and check guidance in Park. Cancel the route to confirm the display clears.')
 else line('Setup closed.')
 let f=document.createElement('footer');f.textContent='SIMULATION ONLY';el.append(f)

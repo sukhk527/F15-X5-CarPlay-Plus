@@ -384,6 +384,7 @@ RESTART=0
 KEEP_CONFIG=0
 CLUSTER_FORCE=
 F15_PROFILE=
+SETUP_MODE=
 LOG=
 BACKUP=
 LOCKED=0
@@ -543,6 +544,9 @@ parse_args() {
         --yes|-y) ASSUME_YES=1 ;;
         --restart-hmi) RESTART=1 ;;
         --keep-config) KEEP_CONFIG=1 ;;
+        --setup-mode)
+            case "${2:-}" in first|upgrade) SETUP_MODE=$2 ;; *) die 'Invalid setup mode' ;; esac
+            shift ;;
         --f15-profile)
             case "${2:-}" in
                 6wa|6wa_nohud|6wb|6wb_hud|hud_only|base|base_hud) F15_PROFILE=$2 ;;
@@ -652,8 +656,8 @@ if [ "$(uname -s)" != QNX ]; then
 
     # -------- one SSH connection
     WORK=$(mktemp -d /tmp/cpa.XXXXXX) || die 'Cannot create a temporary folder in /tmp.'
-    SOCK=$WORK/ssh
-    trap 'ssh -o ControlPath="$SOCK" -O exit "$SSH_HOST" >/dev/null 2>&1 || :; rm -rf "$WORK"' 0
+    SOCK=${CPA_SOCKET:-$WORK/ssh}
+    trap '[ -n "${CPA_SOCKET:-}" ] || ssh -o ControlPath="$SOCK" -O exit "$SSH_HOST" >/dev/null 2>&1 || :; rm -rf "$WORK"' 0
     trap 'exit 129' 1
     trap 'exit 130' 2
     trap 'exit 143' 15
@@ -711,8 +715,12 @@ ASKPASS
         fi
     }
     # shellcheck disable=SC2086
+    if [ -n "${CPA_SOCKET:-}" ]; then
+        ssh -S "$SOCK" -O check "$SSH_HOST" || die "Setup session closed."
+    else
     master_login -o ControlMaster=yes -o ControlPath="$SOCK" -o HostKeyAlgorithms=+ssh-rsa -o ConnectTimeout=15 ${CPA_SSH_OPTS:-} -fN "$SSH_HOST" \
         < /dev/null || die "Cannot connect to $SSH_HOST."
+    fi
     # LogLevel=ERROR: no OpenSSH notices (the head unit's OpenSSH 5.2 draws the "not using a post-quantum key exchange" warning)
     remote() { ssh -o LogLevel=ERROR -o ControlPath="$SOCK" -o BatchMode=yes "$SSH_HOST" "$1"; }
     node=$(remote 'uname -n' < /dev/null) || die 'The head unit does not answer over the SSH connection.'
@@ -1207,6 +1215,7 @@ Result: (what the cluster / HUD shows: arrow, distance, street, lanes)"
     fi
     [ "$DRY_RUN" -eq 0 ] || args="$args --dry-run"
     [ "$KEEP_CONFIG" -eq 0 ] || args="$args --keep-config"
+    [ -z "$SETUP_MODE" ] || args="$args --setup-mode $SETUP_MODE"
     [ -z "$F15_PROFILE" ] || args="$args --f15-profile $F15_PROFILE"
     [ -z "$CLUSTER_FORCE" ] || args="$args --cluster $CLUSTER_FORCE"
     case "$ACTION" in
@@ -1587,7 +1596,18 @@ if [ "$ACTION" = status ]; then
     say "HMI: ${hmi_build:-unknown}"
     if [ -d "$PLUGIN" ]; then
         say "Plugin: installed in $PLUGIN"
-        for item in $FILES; do [ -f "$PLUGIN/$item" ] || say "  missing: $item"; done
+        status_files=$FILES_FULL
+        if [ -f "$PLUGIN/hud_only" ]; then
+            status_files=$FILES_HUD
+            say "Installation: guidance with HUD-only menu"
+        fi
+        for item in $status_files; do
+            case "$item" in
+                CarPlayMenu-hud.xml) item=CarPlayMenu.xml ;;
+                libCarPlayMenu-hud.so) item=libCarPlayMenu.so ;;
+            esac
+            [ -f "$PLUGIN/$item" ] || say "  missing: $item"
+        done
     else
         say "Plugin: not installed ($PLUGIN)"
     fi
@@ -1596,6 +1616,13 @@ if [ "$ACTION" = status ]; then
         switches=
         for f in "$SETTINGS"/*; do [ -f "$f" ] && [ ! -L "$f" ] || continue; switches="$switches ${f##*/}"; done
         say "Settings files in $SETTINGS:${switches:- none}"
+        for key in cluster hud_f15_profile hud_car hud_box hud_guidance debug_log; do
+            value=unset
+            if [ -f "$SETTINGS/$key" ] && [ ! -L "$SETTINGS/$key" ]; then
+                value=$(cat "$SETTINGS/$key") || value=unreadable
+            fi
+            say "$key=$value"
+        done
     else
         say "Settings: none ($SETTINGS)"
     fi
@@ -1837,6 +1864,21 @@ if [ "$ACTION" = install ]; then
         *)         RGHOOK=librghook-kombi.so ;;
     esac
     if [ -n "$F15_PROFILE" ]; then
+        case "$SETUP_MODE" in
+            first)
+                for item in "$PLUGIN" "$PLUGIN_DISK" "$SETTINGS" /fs/sda1/opt/hmi/data/ID5/carplaymenu "$BACKUPS/originals"; do
+                    if exists "$item"; then die "Prior files detected. Review backups or select Upgrade."; fi
+                done
+                [ -f "$MMIPOD" ] && [ ! -L "$MMIPOD" ] || die "Expected stock mm-ipod."
+                ;;
+            upgrade)
+                for item in "$PLUGIN/hud_only" "$PLUGIN/librghook.so" "$PLUGIN/boot.sh" "$PLUGIN/restart.sh" "$SETTINGS/cluster" "$BACKUPS/originals/mm-ipod"; do
+                    [ -f "$item" ] || die "Incomplete installation. Missing $item"
+                done
+                [ -f "$SETTINGS/hud_f15_profile" ] || { [ "$F15_PROFILE" = 6wa ] && [ -f "$SETTINGS/hud_box" ] && [ -f "$SETTINGS/hud_car" ]; } || die "Missing profile."
+                ;;
+        esac
+        [ ! -f "$SETTINGS/safe_mode" ] || die 'Safe mode active. Preserve logs and investigate before reinstalling.'
         [ "$MODE:$KIND:$CLUSTER_KIND" = hud:id6:most ] || die 'F15 profiles require iDrive 6 HUD-only MOST.'
         case "$F15_PROFILE" in
             base) f15_car=auto ;;
@@ -1851,7 +1893,16 @@ if [ "$ACTION" = install ]; then
             [ -f "$path" ] && [ ! -L "$path" ] || die "Invalid setting $file"
             value=$(cat "$path") || die "Cannot read $file"
             case "$file" in
-                hud_f15_profile) expected=$F15_PROFILE ;;
+                hud_f15_profile)
+                    expected=$F15_PROFILE
+                    if [ "$SETUP_MODE:$value:$F15_PROFILE" = upgrade:6wa:6wa_nohud ]; then
+                        for required in hud_car hud_box cluster; do
+                            [ -f "$SETTINGS/$required" ] && [ ! -L "$SETTINGS/$required" ] || die "Missing or invalid $required for profile correction."
+                        done
+                        diff "$PLUGIN/librghook.so" "$PAYLOAD/$RGHOOK" >/dev/null 2>&1 || die '6WA renderer mismatch. Profile correction stopped.'
+                        expected=6wa
+                        say 'Profile correction planned: 6wa -> 6wa_nohud. Keep 6WA renderer and calibration.'
+                    fi ;;
                 hud_car) expected=$f15_car ;;
                 hud_box) case "$F15_PROFILE" in 6wa|6wa_nohud) ;; *) die "Existing hud_box conflicts with standard rendering" ;; esac; expected='40 20 140 120' ;;
                 cluster) expected=most ;;
@@ -2135,7 +2186,7 @@ WRAP
     fi
     chmod 755 "$BACKUP/staged-settings"
     say 'Route-guidance wrapper (mm-ipod + librghook) staged (the turn-by-turn install).'
-    [ -z "$kept" ] || say "HUD settings kept from the earlier $SETTINGS:$kept"
+    [ -z "$kept" ] || say "HUD settings kept from the earlier $SETTINGS."
 fi
 
 NEW_SS=
